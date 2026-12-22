@@ -31,6 +31,7 @@ DEMOS = {"recsys": (16, "Recommender systems researcher"), "neuro": (62, "Neuros
          "vision": (199, "Computer vision researcher"), "genetics": (54, "Human genetics researcher"),
          "social": (268, "Online communities researcher")}
 N_PAPERS, N_TOPICS = 16980, 60
+PICK_READERS = 3        # different people who must like a paper, or put it on their watchlist, to make it a readers' pick
 Username = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=30, pattern=r"^[A-Za-z0-9_.-]+$")]
 Keyword = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=60)]
 Role = Literal["", "student", "phd", "researcher", "professor", "doctor", "engineer", "curious"]
@@ -70,6 +71,14 @@ def build_service():
     return Recommender(Engine(sparse.load_npz(config.PROCESSED / "interactions.npz"), "app"))
 
 
+def count_picks(db: Database, service):
+    """Papers wanted by enough members. Demo profiles and the administrator do not count."""
+    with db.app() as c:
+        service.wanted = {r[0] for r in c.execute(
+            "SELECT m.paper_id FROM marks m JOIN users u ON u.id = m.user_id WHERE u.dataset_row IS NULL AND u.is_admin = 0 "
+            "GROUP BY m.paper_id HAVING COUNT(DISTINCT m.user_id) >= ?", (PICK_READERS,))}
+
+
 def create_app(db: Database | None = None, service=None, site=None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app):
@@ -77,6 +86,7 @@ def create_app(db: Database | None = None, service=None, site=None) -> FastAPI:
         if not app.state.db.catalog_path.exists():
             raise RuntimeError("catalog.db is missing: run python scripts/build_database.py")
         app.state.service = service or build_service()
+        count_picks(app.state.db, app.state.service)
         yield
 
     app = FastAPI(title="ResearchHub API", version="1.0", lifespan=lifespan,
@@ -238,15 +248,17 @@ def create_app(db: Database | None = None, service=None, site=None) -> FastAPI:
             c.execute("DELETE FROM library WHERE user_id = ? AND paper_id = ?", (user["id"], paper_id))
 
     @app.put("/api/marks/{kind}/{paper_id}", status_code=204, tags=["profile"])
-    def mark(kind: Literal["liked", "watchlist"], paper_id: PaperId, user: User, db: DB):
+    def mark(kind: Literal["liked", "watchlist"], paper_id: PaperId, user: User, db: DB, service: Service):
         with db.app() as c:
             c.execute("INSERT OR IGNORE INTO marks(user_id, paper_id, kind) VALUES (?, ?, ?)", (user["id"], paper_id, kind))
             c.execute("DELETE FROM dismissed WHERE user_id = ? AND paper_id = ?", (user["id"], paper_id))
+        count_picks(db, service)
 
     @app.delete("/api/marks/{kind}/{paper_id}", status_code=204, tags=["profile"])
-    def unmark(kind: Literal["liked", "watchlist"], paper_id: PaperId, user: User, db: DB):
+    def unmark(kind: Literal["liked", "watchlist"], paper_id: PaperId, user: User, db: DB, service: Service):
         with db.app() as c:
             c.execute("DELETE FROM marks WHERE user_id = ? AND paper_id = ? AND kind = ?", (user["id"], paper_id, kind))
+        count_picks(db, service)
 
     @app.put("/api/dismissed/{paper_id}", status_code=204, tags=["profile"])
     def dismiss(paper_id: PaperId, user: User, db: DB):
@@ -267,7 +279,7 @@ def create_app(db: Database | None = None, service=None, site=None) -> FastAPI:
     @app.get("/api/papers", tags=["papers"])
     def search(db: DB, service: Service, q: Annotated[str, Query(max_length=200)] = "",
                topic: Annotated[int | None, Query(ge=0, lt=N_TOPICS)] = None, field: Annotated[int | None, Query(ge=0, lt=12)] = None,
-               tag: Annotated[str, Query(max_length=60)] = "", in_title: bool = False,
+               tag: Annotated[str, Query(max_length=60)] = "", in_title: bool = False, picks: bool = False,
                sort: Literal["relevance", "saves", "links", "newest"] = "relevance",
                page: Annotated[int, Query(ge=1, le=1000)] = 1, size: Annotated[int, Query(ge=1, le=50)] = 20):
         words = re.findall(r"\w+", q)
@@ -287,6 +299,9 @@ def create_app(db: Database | None = None, service=None, site=None) -> FastAPI:
         if tag.strip():
             where.append("p.id IN (SELECT paper_id FROM paper_tags WHERE tag = ?)")
             args.append(re.sub(r"[\s-]+", "_", tag.strip().lower()))
+        if picks:
+            where.append("p.id IN (SELECT value FROM json_each(?))")
+            args.append(json.dumps(service.picks()))
         order = {"saves": "p.saves DESC", "links": "p.links DESC", "newest": "p.added_order DESC",
                  "relevance": "bm25(paper_text, 5, 1, 3)" if words else "p.saves DESC"}[sort]
         sql = f"FROM {table}" + (" WHERE " + " AND ".join(where) if where else "")

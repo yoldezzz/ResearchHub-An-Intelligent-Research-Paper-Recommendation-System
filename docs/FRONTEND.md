@@ -31,7 +31,7 @@ python scripts/create_admin.py
 | For you | Top 10 with reasons, one-click subject filters, more variety, save, like, watchlist, not interested, quick sorting with cards, update after new likes | Hybrid recommendations, explanations, diversity |
 | Discover | Topics the reader does not read yet, with papers | Topic discovery |
 | Trending | Recent papers readers save most in the person's subjects, then growing topics elsewhere | Trends |
-| Explore | Search by words or tag; filter by field and topic; sort by match, saves, citation links or newest | Search, browse, filter, most cited |
+| Explore | Search by words or tag; filter by field and topic; sort by match, saves, citation links or newest; show only the readers' picks | Search, browse, filter, most cited |
 | Paper | Abstract, tags, papers close in meaning, citation links | Browse |
 | Library | Saved, liked and watchlist papers | Library |
 | Profile | Interests learned from the lists; occupation, keywords, topics to follow or hide; matching papers (4.1) | Researcher profile, inspect and update interests |

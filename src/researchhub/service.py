@@ -31,12 +31,20 @@ class Recommender:
         self.recent[order[-len(order) * RECENT_SLICES // self.trends["slices"]:]] = True
         self.overview = np.array([bool(OVERVIEW.search(t)) and "peer review" not in t.lower() for t in engine.titles])
         self.links = np.diff(engine.citations.indptr)
+        praised = json.loads((config.ROOT / "data" / "taxonomy" / "reader_picks.json").read_text(encoding="utf-8"))["picks"]
+        self.praised = {int(p): group for p, group in praised.items()}      # praised with a tag in the dataset: scripts/reader_picks.py
+        self.wanted = set()                                                 # liked or put on a watchlist by several people of the website
 
     # -------------------------------------------------------------- helpers
     def paper(self, p: int) -> dict:
         t = self.e.topics[self.e.topic[p]]
         return {"id": int(p), "title": self.e.titles[p], "topic": t["name"], "topic_id": t["topic"],
-                "field": t["field_name"], "saves": int(self.e.popularity[p]), "citation_links": int(self.links[p])}
+                "field": t["field_name"], "saves": int(self.e.popularity[p]), "citation_links": int(self.links[p]),
+                "pick": self.praised.get(int(p)) or ("members" if int(p) in self.wanted else None)}
+
+    def picks(self) -> list[int]:
+        """Readers' picks: praised by a tag in the dataset, or wanted by several people of the website. They never change a score."""
+        return sorted({*self.praised, *self.wanted})
 
     def _explained(self, state, papers):
         out = []

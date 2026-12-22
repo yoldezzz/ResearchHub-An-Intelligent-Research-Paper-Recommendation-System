@@ -206,6 +206,24 @@ def test_first_visit_asks_for_topics_and_uses_the_occupation(api):
     assert "keywords: trust" in rows[0]["reasons"][0]["text"]
 
 
+def test_readers_picks_come_from_tags_and_from_members(api):
+    service, get = api.app.state.service, lambda **q: api.get("/api/papers", params={"picks": True, **q}).json()
+    start = get()
+    assert start["total"] == len(service.praised) > 400 and all(p["pick"] in ("classic", "must_read", "liked") for p in start["papers"])
+    assert {p["topic_id"] for p in get(topic=39)["papers"]} == {39}
+    paper = next(p["id"] for p in api.get("/api/papers", params={"q": "wireless"}).json()["papers"] if not p["pick"])
+    pick = lambda: api.get(f"/api/papers/{paper}").json()["pick"]
+    people = [account(api, f"picker{i}") for i in range(3)]
+    demo = {"Authorization": "Bearer " + api.post("/api/auth/demo/recsys").json()["token"]}
+    for h, kind in ((people[0], "liked"), (people[0], "watchlist"), (people[1], "watchlist"), (demo, "liked")):
+        api.put(f"/api/marks/{kind}/{paper}", headers=h)
+    assert pick() is None                                  # two people and a demo profile are not enough
+    api.put(f"/api/marks/liked/{paper}", headers=people[2])
+    assert pick() == "members" and get()["total"] == start["total"] + 1
+    api.delete(f"/api/marks/liked/{paper}", headers=people[2])
+    assert pick() is None
+
+
 def test_likes_and_watchlist_shape_the_recommendations(api):
     h = account(api, "liam")
     get = lambda p, **q: api.get(f"/api/{p}", headers=h, params=q).json()

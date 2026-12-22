@@ -1,4 +1,4 @@
-import { Bookmark, BookmarkCheck, Check, Clock, Heart, Network, Users, X } from "lucide-react";
+import { Award, Bookmark, BookmarkCheck, Check, Clock, Heart, Network, Users, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { Link } from "react-router-dom";
@@ -58,10 +58,14 @@ export function PaperActions({ paper, words }) {
   });
 }
 
+const PICKS = { classic: ["a classic", "A reader tagged it as a classic"], must_read: ["a must-read", "A reader tagged it as important or a must-read"],
+  liked: ["a favourite", "A reader tagged it as interesting or a favourite"], members: ["wanted now", "Several people here liked it or want to read it"] };
+
 export function Meta({ paper }) {
   const { profile } = useApp();
   return <p className="meta"><Link className="topic" to={`/explore?topic=${paper.topic_id}`}>{paper.topic}</Link>
     <span title="Researchers who saved it"><Users size={14} aria-hidden /> {paper.saves} saved it</span>
+    {paper.pick && <span className="pick" title={PICKS[paper.pick][1]}><Award size={14} aria-hidden /> Readers' pick: {PICKS[paper.pick][0]}</span>}
     {profile.is_admin && paper.citation_links > 0 && <span title="Citation links inside this collection"><Network size={14} aria-hidden /> {paper.citation_links} {paper.citation_links === 1 ? "link" : "links"}</span>}</p>;
 }
 

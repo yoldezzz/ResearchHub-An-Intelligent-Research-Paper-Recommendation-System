@@ -56,7 +56,7 @@ run and to test, and the boundaries allow them to be separated later.
 | `GET/PUT/DELETE /api/library/{id}` | Saved and read papers |
 | `PUT/DELETE /api/marks/liked/{id}`, `.../watchlist/{id}` | Likes and watchlist |
 | `PUT /api/dismissed/{id}` | "Not interested" |
-| `GET /api/papers`, `GET /api/papers/{id}` | Search with filters (title, topic, field, tag) and paper page |
+| `GET /api/papers`, `GET /api/papers/{id}` | Search with filters (title, topic, field, tag, readers' picks) and paper page |
 | `GET /api/recommendations/for-you` | Hybrid list with reasons; options for diversity and topics; cold start if nothing is saved |
 | `.../interests`, `/trending`, `/discover` | Other strategies |
 | `GET /api/admin/dashboard` | Administrator: measured results from `reports/`, totals of use |

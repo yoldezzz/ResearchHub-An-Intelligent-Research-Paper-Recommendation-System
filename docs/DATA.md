@@ -30,6 +30,7 @@ The most bookmarked 20% of papers receive 45% of all bookmarks.
 | 550 abstracts longer than 350 words (up to 8,733) | Keep | Some contain full article text; text models must limit their influence |
 | Tag variants (`network` / `networks`) and rare tags | Merge, keep tags on 5+ papers: 6,746 remain | Rare tags cannot connect papers |
 | Library tags (`to_read`, `file_import_...`) | Remove | They describe reading status, not topics |
+| Opinion tags (`classic`, `seminal`, `must-read`, `interesting`) | Also used for the *Readers' pick* label | They praise a paper |
 | 96 papers citing themselves | Remove the self-links | No information |
 
 There are no missing titles or abstracts and no duplicate bookmarks. 3,571 papers have no usable tag.
@@ -61,3 +62,16 @@ Check against real publication years from Crossref (`scripts/check_time_proxy.py
 Example: the tag "sequencing" rises from under 1% to about 18% of tagged papers between the oldest and newest deciles
 (`reports/figures/05_topic_share_by_id_order.png`). This shows growing interest among CiteULike users, not necessarily more
 publications. Trend analysis should rely on the most recent deciles and state this limit.
+
+## Readers' picks
+
+`scripts/reader_picks.py` finds the 449 papers (2.6%) that carry an opinion tag: 250 *classic* (`classic`, `seminal`, `landmark`...),
+79 *must-read* (`must-read`, `keypaper`, `important`, `recommended`...) and 120 *favourite* (`interesting`, `awesome`, `fivestar`...).
+The words were chosen by hand. Ambiguous ones are left out, such as `essential` (often essential genes), `key`, `cool` and `good`.
+
+On the website, a paper also becomes a pick when at least 3 different members like it or put it on their watchlist. The number 3 is a
+choice, not a measured optimum. Demo profiles and the administrator are not counted.
+
+**Limits:** a tag does not say who wrote it or when, and one person is enough. Picks are a label and a search filter; they never change a
+recommendation score, and their effect was not evaluated. These tags still belong to the tag text used by the content model.
+A forecast of the next picks needs several weeks of real activity and is not implemented.

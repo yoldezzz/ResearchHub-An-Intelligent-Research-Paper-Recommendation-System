@@ -35,7 +35,9 @@ export default function Explore() {
       <label>Topic<select value={get("topic")} onChange={(e) => change({ topic: e.target.value })}><option value="">All topics</option>{inField.map((t) => <option key={t.topic} value={t.topic}>{t.name}</option>)}</select></label>
       <label>Sort by<select value={get("sort") || "relevance"} onChange={(e) => change({ sort: e.target.value })}>{SORTS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
       <label className="switch"><input type="checkbox" checked={get("in_title") === "true"} onChange={(e) => change({ in_title: e.target.checked ? "true" : "" })} />Titles only</label>
+      <label className="switch"><input type="checkbox" checked={get("picks") === "true"} onChange={(e) => change({ picks: e.target.checked ? "true" : "" })} />Readers' picks only</label>
     </div>
+    {get("picks") === "true" && <p className="hint">Papers that readers called a classic, a must-read or a favourite, or that several people here want to read. It's an opinion, so good papers can be missing.</p>}
     <Loaded from={found}>{(d) => d.total === 0 ? <div className="notice"><p>No paper matches all of this. Try fewer words, or remove a filter.</p>
       <button className="btn" onClick={() => setUrl({})}>Clear search</button></div> : <>
       <p className="count">{d.total.toLocaleString("en")} papers</p>
