@@ -1,0 +1,87 @@
+{
+  "two_way": {
+    "fusion": "score",
+    "weights": {
+      "als": 0.66,
+      "tfidf": 0.34
+    },
+    "val_ndcg@10": 0.16208
+  },
+  "collaborative_only": {
+    "fusion": "score",
+    "weights": {
+      "als": 0.817,
+      "user_knn": 0.071,
+      "item_knn": 0.112
+    },
+    "val_ndcg@10": 0.15785
+  },
+  "full": {
+    "fusion": "score",
+    "weights": {
+      "als": 0.365,
+      "user_knn": 0.095,
+      "item_knn": 0.098,
+      "tfidf": 0.266,
+      "minilm": 0.175
+    },
+    "val_ndcg@10": 0.16786
+  },
+  "full_tags": {
+    "fusion": "score",
+    "weights": {
+      "als": 0.437,
+      "user_knn": 0.091,
+      "item_knn": 0.075,
+      "tfidf": 0.272,
+      "minilm": 0.019,
+      "tags": 0.107
+    },
+    "val_ndcg@10": 0.1688
+  },
+  "rank_fusion": {
+    "fusion": "rank",
+    "constant": 10,
+    "weights": {
+      "als": 0.397,
+      "user_knn": 0.214,
+      "item_knn": 0.105,
+      "tfidf": 0.228,
+      "minilm": 0.056
+    },
+    "val_ndcg@10": 0.16421
+  },
+  "adaptive": {
+    "fusion": "score",
+    "groups": [
+      0,
+      12,
+      25,
+      1000000000
+    ],
+    "weights": [
+      {
+        "als": 0.455,
+        "user_knn": 0.099,
+        "item_knn": 0.015,
+        "tfidf": 0.335,
+        "minilm": 0.097
+      },
+      {
+        "als": 0.542,
+        "user_knn": 0.074,
+        "item_knn": 0.133,
+        "tfidf": 0.251,
+        "minilm": 0.0
+      },
+      {
+        "als": 0.503,
+        "user_knn": 0.125,
+        "item_knn": 0.142,
+        "tfidf": 0.139,
+        "minilm": 0.091
+      }
+    ],
+    "val_ndcg@10": 0.16908
+  }
+}

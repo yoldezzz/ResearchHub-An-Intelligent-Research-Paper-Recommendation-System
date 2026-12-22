@@ -72,9 +72,10 @@ class ContentBased(Recommender):
 
     def _fit(self):
         self.profiles = normalize(self.x @ self.features)
+        self.by_term = self.features.T.tocsr()  # transposed once, not at every request
 
     def score(self, users):
-        return (self.profiles[users] @ self.features.T).toarray()
+        return (self.profiles[users] @ self.by_term).toarray()
 
 
 class EmbeddingContent(Recommender):
@@ -138,10 +139,11 @@ class ItemKNN(Recommender):
     def _fit(self):
         # idf: a shared bookmark from a very active user says less about two papers
         w = TfidfTransformer(norm=None).fit_transform(self.x.T) if self.idf else self.x.T
-        self.sim = _similarity(w.tocsr(), self.k, self.shrink)
+        # row i: the papers that count paper i among their neighbours (transposed once, for speed)
+        self.sim_t = _similarity(w.tocsr(), self.k, self.shrink).T.tocsr()
 
     def score(self, users):
-        return (self.x[users] @ self.sim.T).toarray()
+        return (self.x[users] @ self.sim_t).toarray()
 
 
 class UserKNN(Recommender):

@@ -48,7 +48,16 @@ Validation is for tuning; test is used only for final results.
 
 ## Order as a substitute for time
 
-CiteULike assigned IDs as papers were added to the site, so `citeulike_id` is treated as an
-approximate arrival **order**, not a publication date. It behaves plausibly: the tag "sequencing" rises from
-under 1% to about 18% of tagged papers between the oldest and newest deciles
-(`reports/figures/05_topic_share_by_id_order.png`). Trend results must state this assumption.
+`citeulike_id` gives the order in which papers were **added to CiteULike**, not their publication date. An old paper can be
+added late. It therefore measures what users were saving at the time (interest), not what was being published.
+
+Check against real publication years from Crossref (`scripts/check_time_proxy.py`; 100 random papers, 73 matched by title):
+
+- Spearman correlation between ID and year: **0.61**.
+- Last three deciles: median years 2007, 2008 and 2009, with very little spread. Recent IDs are a good time signal.
+- First seven deciles: median years stay between 2000 and 2005, with many older papers. Early order says little about publication date.
+- Two matches dated 2016 are later than the dataset itself, so they are wrong matches or reprints. They were kept.
+
+Example: the tag "sequencing" rises from under 1% to about 18% of tagged papers between the oldest and newest deciles
+(`reports/figures/05_topic_share_by_id_order.png`). This shows growing interest among CiteULike users, not necessarily more
+publications. Trend analysis should rely on the most recent deciles and state this limit.

@@ -1,0 +1,68 @@
+{
+  "two_way": {
+    "precision": 0.16,
+    "recall": 0.2617,
+    "ndcg": 0.2662,
+    "map": 0.1786,
+    "mrr": 0.3951,
+    "gain_over_als_ci95": [
+      0.0021,
+      0.0082
+    ]
+  },
+  "collaborative_only": {
+    "precision": 0.1605,
+    "recall": 0.257,
+    "ndcg": 0.2698,
+    "map": 0.1888,
+    "mrr": 0.3995,
+    "gain_over_als_ci95": [
+      0.0071,
+      0.0105
+    ]
+  },
+  "full": {
+    "precision": 0.1623,
+    "recall": 0.2655,
+    "ndcg": 0.2759,
+    "map": 0.1892,
+    "mrr": 0.4131,
+    "gain_over_als_ci95": [
+      0.0114,
+      0.0178
+    ]
+  },
+  "full_tags": {
+    "precision": 0.1643,
+    "recall": 0.2705,
+    "ndcg": 0.278,
+    "map": 0.1894,
+    "mrr": 0.4148,
+    "gain_over_als_ci95": [
+      0.0138,
+      0.0203
+    ]
+  },
+  "rank_fusion": {
+    "precision": 0.1632,
+    "recall": 0.2657,
+    "ndcg": 0.2746,
+    "map": 0.1882,
+    "mrr": 0.4071,
+    "gain_over_als_ci95": [
+      0.0112,
+      0.0162
+    ]
+  },
+  "adaptive": {
+    "precision": 0.1649,
+    "recall": 0.2689,
+    "ndcg": 0.2785,
+    "map": 0.1927,
+    "mrr": 0.4125,
+    "gain_over_als_ci95": [
+      0.0148,
+      0.0202
+    ]
+  }
+}

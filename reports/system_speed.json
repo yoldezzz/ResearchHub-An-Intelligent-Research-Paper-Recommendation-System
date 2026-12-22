@@ -1,0 +1,58 @@
+{
+  "als": {
+    "fit_seconds": 27.6,
+    "memory_mb": 36.0,
+    "median_ms": 3.2,
+    "p95_ms": 3.7,
+    "users_per_second_batched": 2103.9
+  },
+  "user_knn": {
+    "fit_seconds": 0.4,
+    "memory_mb": 2.2,
+    "median_ms": 0.7,
+    "p95_ms": 1.4,
+    "users_per_second_batched": 2900.2
+  },
+  "item_knn": {
+    "fit_seconds": 1.8,
+    "memory_mb": 55.3,
+    "median_ms": 0.9,
+    "p95_ms": 1.5,
+    "users_per_second_batched": 1533.6
+  },
+  "tfidf": {
+    "fit_seconds": 0.8,
+    "memory_mb": 112.8,
+    "median_ms": 4.4,
+    "p95_ms": 6.4,
+    "users_per_second_batched": 283.5
+  },
+  "minilm": {
+    "fit_seconds": 0.1,
+    "memory_mb": 34.6,
+    "median_ms": 15.3,
+    "p95_ms": 41.1,
+    "users_per_second_batched": 59.3
+  },
+  "tags": {
+    "fit_seconds": 0.1,
+    "memory_mb": 13.3,
+    "median_ms": 1.5,
+    "p95_ms": 3.0,
+    "users_per_second_batched": 998.9
+  },
+  "hybrid_two_way": {
+    "fit_seconds": 28.4,
+    "memory_mb": 148.8,
+    "median_ms": 7.7,
+    "p95_ms": 11.7,
+    "users_per_second_batched": 190.4
+  },
+  "hybrid_full": {
+    "fit_seconds": 30.7,
+    "memory_mb": 240.9,
+    "median_ms": 28.4,
+    "p95_ms": 51.5,
+    "users_per_second_batched": 32.4
+  }
+}

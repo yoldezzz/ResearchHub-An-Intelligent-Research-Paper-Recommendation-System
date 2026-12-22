@@ -13,6 +13,10 @@ python scripts/embed.py minilm    # also: specter (over an hour without a GPU; r
 python scripts/tune.py content    # also: knn, als, minilm, specter, lightgcn (validation set)
 python scripts/evaluate.py        # final test comparison -> reports/results.md
 python scripts/compare_pairs.py   # significance of model differences
+python scripts/hybrid_features.py val && python scripts/hybrid_features.py test
+python scripts/tune_hybrid.py tune && python scripts/tune_hybrid.py test
+python scripts/evaluate_system.py quality   # then: speed, scale (one at a time)
+python scripts/report_step4.py              # tables and figures
 python -m pytest -q
 ```
 
@@ -30,9 +34,10 @@ Progress is tracked in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Results so far
 
-NDCG@10 on held-out bookmarks: matrix factorization 0.261, LightGCN 0.245, user KNN 0.239, item KNN 0.231,
+NDCG@10 on held-out bookmarks: **adaptive hybrid 0.279**, matrix factorization 0.261, LightGCN 0.245, user KNN 0.239, item KNN 0.231,
 TF-IDF with tags 0.157, MiniLM 0.123, TF-IDF 0.118, SPECTER 0.112, popularity 0.012.
-Details: [core models](docs/MODELS.md), [embeddings and deep learning](docs/DEEP_MODELS.md).
+Details: [core models](docs/MODELS.md), [embeddings and deep learning](docs/DEEP_MODELS.md),
+[hybrid and full comparison](docs/HYBRID.md).
 
 ## Dataset citation
 

@@ -36,6 +36,8 @@ CACHE = config.PROCESSED / "test_recs"
 def best_params():
     best = {}
     for path in sorted((config.ROOT / "reports" / "tuning").glob("*.json")):
+        if path.stem == "hybrid_weights":
+            continue
         for r in json.loads(path.read_text()):
             if r["val_ndcg@10"] > best.get(r["model"], {"val_ndcg@10": -1})["val_ndcg@10"]:
                 best[r["model"]] = r

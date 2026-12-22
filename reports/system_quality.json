@@ -1,0 +1,197 @@
+{
+  "als": {
+    "ndcg": 0.261,
+    "coverage": 0.6966,
+    "exposure_gini": 0.657,
+    "diversity": 0.9295,
+    "novelty_bits": 8.546,
+    "ndcg_by_known_bookmarks": {
+      "<=12": 0.2092,
+      "13-25": 0.24,
+      "26-60": 0.2754,
+      ">60": 0.4478
+    }
+  },
+  "content": {
+    "ndcg": 0.1185,
+    "coverage": 0.5754,
+    "exposure_gini": 0.7432,
+    "diversity": 0.8568,
+    "novelty_bits": 9.252,
+    "ndcg_by_known_bookmarks": {
+      "<=12": 0.1146,
+      "13-25": 0.1168,
+      "26-60": 0.1035,
+      ">60": 0.1655
+    }
+  },
+  "content_tags": {
+    "ndcg": 0.1567,
+    "coverage": 0.5644,
+    "exposure_gini": 0.7432,
+    "diversity": 0.8841,
+    "novelty_bits": 9.164,
+    "ndcg_by_known_bookmarks": {
+      "<=12": 0.1381,
+      "13-25": 0.1509,
+      "26-60": 0.1477,
+      ">60": 0.2465
+    }
+  },
+  "hybrid_adaptive": {
+    "ndcg": 0.2785,
+    "coverage": 0.6822,
+    "exposure_gini": 0.6787,
+    "diversity": 0.9087,
+    "novelty_bits": 8.527,
+    "ndcg_by_known_bookmarks": {
+      "<=12": 0.2277,
+      "13-25": 0.2593,
+      "26-60": 0.2901,
+      ">60": 0.462
+    }
+  },
+  "hybrid_collaborative_only": {
+    "ndcg": 0.2698,
+    "coverage": 0.7005,
+    "exposure_gini": 0.6639,
+    "diversity": 0.9266,
+    "novelty_bits": 8.512,
+    "ndcg_by_known_bookmarks": {
+      "<=12": 0.2156,
+      "13-25": 0.2487,
+      "26-60": 0.2847,
+      ">60": 0.4628
+    }
+  },
+  "hybrid_full": {
+    "ndcg": 0.2759,
+    "coverage": 0.67,
+    "exposure_gini": 0.6862,
+    "diversity": 0.9017,
+    "novelty_bits": 8.553,
+    "ndcg_by_known_bookmarks": {
+      "<=12": 0.2274,
+      "13-25": 0.257,
+      "26-60": 0.2864,
+      ">60": 0.4539
+    }
+  },
+  "hybrid_full_tags": {
+    "ndcg": 0.278,
+    "coverage": 0.6611,
+    "exposure_gini": 0.6929,
+    "diversity": 0.903,
+    "novelty_bits": 8.543,
+    "ndcg_by_known_bookmarks": {
+      "<=12": 0.2307,
+      "13-25": 0.2584,
+      "26-60": 0.288,
+      ">60": 0.4567
+    }
+  },
+  "hybrid_rank_fusion": {
+    "ndcg": 0.2746,
+    "coverage": 0.6787,
+    "exposure_gini": 0.6807,
+    "diversity": 0.9144,
+    "novelty_bits": 8.499,
+    "ndcg_by_known_bookmarks": {
+      "<=12": 0.2247,
+      "13-25": 0.2544,
+      "26-60": 0.2869,
+      ">60": 0.458
+    }
+  },
+  "hybrid_two_way": {
+    "ndcg": 0.2662,
+    "coverage": 0.6845,
+    "exposure_gini": 0.6619,
+    "diversity": 0.9029,
+    "novelty_bits": 8.647,
+    "ndcg_by_known_bookmarks": {
+      "<=12": 0.2203,
+      "13-25": 0.2449,
+      "26-60": 0.2745,
+      ">60": 0.4494
+    }
+  },
+  "item_knn": {
+    "ndcg": 0.2305,
+    "coverage": 0.7246,
+    "exposure_gini": 0.6448,
+    "diversity": 0.9238,
+    "novelty_bits": 9.064,
+    "ndcg_by_known_bookmarks": {
+      "<=12": 0.1832,
+      "13-25": 0.2105,
+      "26-60": 0.2482,
+      ">60": 0.3947
+    }
+  },
+  "lightgcn": {
+    "ndcg": 0.2446,
+    "coverage": 0.6714,
+    "exposure_gini": 0.6983,
+    "diversity": 0.929,
+    "novelty_bits": 8.445,
+    "ndcg_by_known_bookmarks": {
+      "<=12": 0.1962,
+      "13-25": 0.2261,
+      "26-60": 0.2533,
+      ">60": 0.4249
+    }
+  },
+  "minilm": {
+    "ndcg": 0.1227,
+    "coverage": 0.5396,
+    "exposure_gini": 0.7655,
+    "diversity": 0.8681,
+    "novelty_bits": 9.187,
+    "ndcg_by_known_bookmarks": {
+      "<=12": 0.1223,
+      "13-25": 0.12,
+      "26-60": 0.1033,
+      ">60": 0.1719
+    }
+  },
+  "popularity": {
+    "ndcg": 0.0122,
+    "coverage": 0.0011,
+    "exposure_gini": 0.9994,
+    "diversity": 0.9443,
+    "novelty_bits": 5.147,
+    "ndcg_by_known_bookmarks": {
+      "<=12": 0.0102,
+      "13-25": 0.009,
+      "26-60": 0.0139,
+      ">60": 0.025
+    }
+  },
+  "specter": {
+    "ndcg": 0.1118,
+    "coverage": 0.5201,
+    "exposure_gini": 0.7773,
+    "diversity": 0.8747,
+    "novelty_bits": 9.249,
+    "ndcg_by_known_bookmarks": {
+      "<=12": 0.1117,
+      "13-25": 0.1096,
+      "26-60": 0.0918,
+      ">60": 0.1603
+    }
+  },
+  "user_knn": {
+    "ndcg": 0.2389,
+    "coverage": 0.5213,
+    "exposure_gini": 0.8205,
+    "diversity": 0.9288,
+    "novelty_bits": 7.876,
+    "ndcg_by_known_bookmarks": {
+      "<=12": 0.1885,
+      "13-25": 0.2224,
+      "26-60": 0.248,
+      ">60": 0.4178
+    }
+  }
+}

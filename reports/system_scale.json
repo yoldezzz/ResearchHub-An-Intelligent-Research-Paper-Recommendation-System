@@ -1,0 +1,110 @@
+[
+  {
+    "model": "als",
+    "share": 0.25,
+    "users": 1359,
+    "papers": 4245,
+    "bookmarks": 10296,
+    "fit_seconds": 6.36,
+    "memory_mb": 9.0,
+    "median_ms": 1.0,
+    "p95_ms": 2.0,
+    "users_per_second_batched": 5633.3
+  },
+  {
+    "model": "user_knn",
+    "share": 0.25,
+    "users": 1359,
+    "papers": 4245,
+    "bookmarks": 10296,
+    "fit_seconds": 0.01,
+    "memory_mb": 0.2,
+    "median_ms": 0.5,
+    "p95_ms": 0.9,
+    "users_per_second_batched": 10986.3
+  },
+  {
+    "model": "item_knn",
+    "share": 0.25,
+    "users": 1359,
+    "papers": 4245,
+    "bookmarks": 10296,
+    "fit_seconds": 0.03,
+    "memory_mb": 1.2,
+    "median_ms": 0.5,
+    "p95_ms": 1.1,
+    "users_per_second_batched": 8727.6
+  },
+  {
+    "model": "als",
+    "share": 0.5,
+    "users": 2773,
+    "papers": 8490,
+    "bookmarks": 40629,
+    "fit_seconds": 10.02,
+    "memory_mb": 18.0,
+    "median_ms": 2.1,
+    "p95_ms": 2.5,
+    "users_per_second_batched": 3394.3
+  },
+  {
+    "model": "user_knn",
+    "share": 0.5,
+    "users": 2773,
+    "papers": 8490,
+    "bookmarks": 40629,
+    "fit_seconds": 0.08,
+    "memory_mb": 0.9,
+    "median_ms": 0.6,
+    "p95_ms": 1.1,
+    "users_per_second_batched": 6598.2
+  },
+  {
+    "model": "item_knn",
+    "share": 0.5,
+    "users": 2773,
+    "papers": 8490,
+    "bookmarks": 40629,
+    "fit_seconds": 0.21,
+    "memory_mb": 8.8,
+    "median_ms": 0.7,
+    "p95_ms": 1.5,
+    "users_per_second_batched": 3997.9
+  },
+  {
+    "model": "als",
+    "share": 1.0,
+    "users": 5551,
+    "papers": 16980,
+    "bookmarks": 164076,
+    "fit_seconds": 26.25,
+    "memory_mb": 36.0,
+    "median_ms": 2.7,
+    "p95_ms": 3.2,
+    "users_per_second_batched": 1882.3
+  },
+  {
+    "model": "user_knn",
+    "share": 1.0,
+    "users": 5551,
+    "papers": 16980,
+    "bookmarks": 164076,
+    "fit_seconds": 0.46,
+    "memory_mb": 2.2,
+    "median_ms": 0.6,
+    "p95_ms": 1.6,
+    "users_per_second_batched": 3278.4
+  },
+  {
+    "model": "item_knn",
+    "share": 1.0,
+    "users": 5551,
+    "papers": 16980,
+    "bookmarks": 164076,
+    "fit_seconds": 1.71,
+    "memory_mb": 55.3,
+    "median_ms": 1.1,
+    "p95_ms": 1.6,
+    "users_per_second_batched": 1669.2
+  }
+]

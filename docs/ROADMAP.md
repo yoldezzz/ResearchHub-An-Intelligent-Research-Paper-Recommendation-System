@@ -8,8 +8,8 @@ our contribution is the integration, the hybrid, the explanations and an honest 
 | 1 | Data exploration, cleaning, split | CiteULike-a (Wang et al. 2013) | Cleaning, leakage tests | 21 Dec | Done |
 | 2 | Metrics, popularity, TF-IDF, item KNN, matrix factorization | scikit-learn, `implicit`; `ranx` to cross-check our metrics | Evaluation protocol, tuning | 22 Dec | Done |
 | 3 | Embeddings and one deep model | Pretrained SPECTER / MiniLM; LightGCN paper, RecBole (MIT) as code reference | Researcher profiles, comparison of embeddings | 23 Dec | Done |
-| 4 | Hybrid and full comparison | Ideas from CTR and CDL papers | Hybrid model, all quality and system metrics | 23-24 Dec | Next |
-| 5 | Topic hierarchy and paper classification by topic | BERTopic | Link topics, tags and researchers | 24 Dec | Planned |
+| 4 | Hybrid and full comparison | Ideas from CTR and CDL papers | Hybrid model, all quality and system metrics | 23-24 Dec | Done |
+| 5 | Topic hierarchy and paper classification by topic | BERTopic | Link topics, tags and researchers | 24 Dec | Next |
 | 6 | Explanations, including the order of the top 5 | Our models' own score components | Explanation rules | 24 Dec | Planned |
 | 7 | Diversity, cold start, discovery, trends with forecasting, most cited | MMR re-ranking (Carbonell & Goldstein 1998), standard forecasting models | Integration and evaluation | 25 Dec | Planned |
 | 8 | Backend and database | FastAPI, SQLite | API design | 25 Dec | Planned |
