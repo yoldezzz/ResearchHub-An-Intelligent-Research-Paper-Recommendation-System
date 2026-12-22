@@ -27,20 +27,22 @@ python scripts/create_admin.py
 | Page | What it does | Requirement it covers |
 |---|---|---|
 | Welcome | Register, log in, or open one of five demo profiles | Accounts; different researcher profiles |
-| First visit | Choose preferred subjects (required) and describe a background (optional), which suggests subjects | Cold start, interests |
-| For you | Top 10 with reasons, more variety, topic filter, save, like, watchlist, not interested | Hybrid recommendations, explanations, diversity |
+| First visit window | Four steps: occupation (optional), fields, subjects (required, with example papers), then sort a few papers by dragging cards | Cold start, interests |
+| For you | Top 10 with reasons, one-click subject filters, more variety, save, like, watchlist, not interested, quick sorting with cards, update after new likes | Hybrid recommendations, explanations, diversity |
 | Discover | Topics the reader does not read yet, with papers | Topic discovery |
 | Trending | Growing topics and recent papers about them | Trends |
 | Explore | Search by words or tag; filter by field and topic; sort by match, saves, citation links or newest | Search, browse, filter, most cited |
 | Paper | Abstract, tags, papers close in meaning, citation links | Browse |
 | Library | Saved, liked and watchlist papers | Library |
-| Interests | Interests learned from the lists; background, keywords, topics to follow or hide; matching papers | Inspect and update interests |
+| Profile | Interests learned from the lists; occupation, keywords, topics to follow or hide; matching papers (4.1) | Researcher profile, inspect and update interests |
 
 ### Administrator pages
 
 | Page | What it does | Requirement it covers |
 |---|---|---|
-| Results | Totals of use, model quality, cold start, speed and memory | Dashboard |
+| Results | Totals of use; Precision, Recall, NDCG, MAP, MRR, coverage, diversity, novelty; response time, throughput, memory, scalability | Evaluation (7.1, 7.2) |
+| Dataset | Sizes, distributions, frequent tags and words, problems found and decisions, split | Dataset exploration (2) |
+| Strategies | The five strategies with their question and measured result; test of the explanations | Advanced strategies (4.1 to 4.5) |
 | How it decides | For a dataset researcher: detected interests, weights, scores, order of the top five, and the three approaches side by side | Explanations, comparison of approaches |
 | Trends | 40-slice history and forecast of growing and shrinking topics | Time series and forecasting |
 
@@ -50,6 +52,10 @@ The administrator cannot open the lists of real accounts, only totals and anonym
 
 - **People / Text bar (administrator).** The hybrid score is a sum, so it can be shown as two parts: *People* = matrix factorization + user KNN
   + item KNN, *Text* = TF-IDF + MiniLM. The numbers are the real weighted scores, not percentages. A negative part is written but has no bar.
+- **One icon and colour per field**, chosen with equal lightness, so the subject of a paper is visible before reading. The name is always written too.
+- **The occupation changes only the first list**: introductions and surveys for a student or a curious reader, the newest papers for the others.
+- **Filtering by author is not possible**, because the dataset has no authors. The Explore page says so.
+- Animations are short and are switched off when the system asks for reduced motion.
 - **Filled and hollow bullets.** A filled bullet is a signal the model used. A hollow one is a supporting fact.
 - **Trends are about interest.** The dataset has no dates, and the page says so.
 - **No invented data.** Results reads the files in `reports/`. Demo papers start as unread because the dataset does not record reading.
@@ -63,7 +69,7 @@ when the site runs). The charts are our own SVG and CSS.
 ## Checks
 
 The site was driven in Microsoft Edge with Playwright: reader and administrator pages on desktop, reader pages also at phone width, without
-sideways scrolling or script errors. One complete reader journey was checked (register, required subjects, save, like, watchlist, ten
-recommendations that exclude these papers, dismiss and undo, change the background, log out, log in), and that a reader cannot reach the
+sideways scrolling or script errors. One complete reader journey was checked (register, the four steps of the window, dragging, buttons and arrow keys, ten recommendations without the
+papers already sorted, like and update, dismiss and undo, subject filter, change of occupation), and that a reader cannot reach the
 administrator pages. These browser checks were run by hand and are not part of `pytest`.
 It was not tested in Firefox or Safari, nor with real users.

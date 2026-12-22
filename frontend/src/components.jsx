@@ -1,8 +1,15 @@
-import { Bookmark, BookmarkCheck, Clock, Heart, Network, Users, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { Bookmark, BookmarkCheck, Check, Clock, Heart, Network, Users, X } from "lucide-react";
+import { useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import { Link } from "react-router-dom";
-import { api } from "./api";
+import { look, ROLES } from "./looks";
 import { useApp } from "./state";
+
+/** Lets the browser animate a change of the page, where it can. */
+export function smooth(change) {
+  if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return change();
+  document.startViewTransition(() => flushSync(change));
+}
 
 export function PageHead({ title, children }) {
   return <header className="page-head"><h1>{title}</h1>{children && <p>{children}</p>}</header>;
@@ -61,8 +68,8 @@ export function PaperCard({ paper, rank, max, onDismiss, children }) {
   const reasons = paper.reasons ?? [];
   const shown = open ? reasons : reasons.slice(0, 2);
   return (
-    <article className="paper">
-      {rank && <span className="rank" aria-label={`Rank ${rank}`}>{rank}</span>}
+    <article className="paper" style={{ ...look(paper.field).style, viewTransitionName: `paper-${paper.id}` }}>
+      <div className="paper-side"><FieldTile field={paper.field} size={20} />{rank && <span className="rank" aria-label={`Rank ${rank}`}>{rank}</span>}</div>
       <div className="paper-body">
         <h3><Link to={`/paper/${paper.id}`}>{paper.title}</Link></h3>
         <Meta paper={paper} />
@@ -78,53 +85,45 @@ export function PaperCard({ paper, rank, max, onDismiss, children }) {
     </article>);
 }
 
-export function PaperList({ papers, ranked, dismissable = true }) {
+export function PaperList({ papers, ranked, dismissable = true, cards }) {
   const { dismiss } = useApp();
   const [gone, setGone] = useState([]);
   const max = Math.max(0, ...papers.filter((p) => p.parts).map((p) => { const s = split(p.parts); return Math.max(0, s.people) + Math.max(0, s.text); }));
   const left = papers.filter((p) => !gone.includes(p.id));
   if (!left.length) return <div className="notice"><p>No papers left in this list. Reload the page for new suggestions, or show more topics.</p></div>;
-  return <div className="papers">{left.map((p) => (
+  return <div className={`papers ${cards ? "cards" : ""}`}>{left.map((p) => (
     <PaperCard key={p.id} paper={p} rank={ranked && papers.indexOf(p) + 1} max={max} onDismiss={dismissable && (() => {
-      setGone((g) => [...g, p.id]);
+      smooth(() => setGone((g) => [...g, p.id]));
       dismiss(p, () => setGone((g) => g.filter((id) => id !== p.id)));
     })} />))}</div>;
 }
 
-/** The background text, with topics proposed from it. */
-export function Background({ value, onChange, chosen, onPick }) {
-  const { topics } = useApp();
-  const [found, setFound] = useState([]);
-  useEffect(() => {
-    if (value.trim().length < 4) return setFound([]);
-    let live = true;
-    const wait = setTimeout(() => api("topics/suggested", { params: { text: value } }).then((r) => live && setFound(r), () => {}), 500);
-    return () => { live = false; clearTimeout(wait); };
-  }, [value]);
-  const fresh = topics.filter((t) => found.includes(t.topic) && !chosen.includes(t.topic));
-  return <div className="background">
-    <textarea aria-label="Your background" rows={3} maxLength={500} value={value} onChange={(e) => onChange(e.target.value)}
-      placeholder="For example: business analytics student, writing a thesis on customer reviews and text mining" />
-    {fresh.length > 0 && <p className="tags"><span>Suggested topics:</span>{fresh.map((t) =>
-      <button type="button" key={t.topic} className="chip" aria-label={`Add ${t.name}`} onClick={() => onPick(t.topic)}>+ {t.name}</button>)}</p>}
-  </div>;
+/** Clickable cards for the occupation. */
+export function RolePicker({ value, onPick }) {
+  return <div className="choices roles" role="radiogroup" aria-label="What do you do?">{ROLES.map(([key, name, hint, Icon, hue]) => (
+    <button type="button" key={key} role="radio" aria-checked={value === key} className="choice" style={{ "--h": hue }} onClick={() => onPick(value === key ? "" : key)}>
+      <span className="tile"><Icon size={22} aria-hidden /></span><b>{name}</b><small>{hint}</small></button>))}</div>;
 }
 
-export function TopicPicker({ chosen, onToggle, disabled = [] }) {
+export const FieldTile = ({ field, size = 18 }) => { const { Icon, style } = look(field); return <span className="tile" style={style} title={field}><Icon size={size} aria-hidden /></span>; };
+
+/** fields: show only the topics of these fields (all if left out). */
+export function TopicPicker({ chosen, onToggle, disabled = [], fields }) {
   const { topics } = useApp();
-  const fields = useMemo(() => Object.entries(Object.groupBy(topics, (t) => t.field_name)), [topics]);
-  return <div className="topic-picker">{fields.map(([field, list]) => (
-    <fieldset key={field}><legend>{field}</legend>{list.map((t) => (
+  const groups = useMemo(() => Object.entries(Object.groupBy(topics, (t) => t.field_name)), [topics]);
+  return <div className="topic-picker">{groups.filter(([f]) => !fields || fields.includes(f)).map(([field, list]) => (
+    <fieldset key={field} style={look(field).style}><legend><FieldTile field={field} size={15} />{field}</legend>{list.map((t) => (
       <button type="button" key={t.topic} className="chip" aria-pressed={chosen.includes(t.topic)} disabled={disabled.includes(t.topic)}
-        title={t.words.slice(0, 6).join(", ")} onClick={() => onToggle(t.topic)}>{t.name}</button>))}</fieldset>))}</div>;
+        title={t.words.slice(0, 6).join(", ")} onClick={() => onToggle(t.topic)}>{chosen.includes(t.topic) && <Check size={13} aria-hidden />}{t.name}</button>))}</fieldset>))}</div>;
 }
 
 /** Horizontal bars with the value written at the end: readable without colour or hover. */
 export function Bars({ rows, format = (v) => v.toFixed(3), highlight }) {
   const max = Math.max(...rows.map((r) => r.value));
+  const room = Math.max(...rows.map((r) => format(r.value).length)) * 0.6 + 1;   // rem kept for the numbers, so that no bar is squeezed
   return <div className="bars">{rows.map((r) => (
     <div className="bar-row" key={r.label} title={`${r.label}: ${format(r.value)}`}><span className="bar-label">{r.label}</span>
-      <span className="bar-track"><i className={!highlight || highlight === r.key ? "" : "muted"} style={{ width: `${(82 * r.value) / max}%` }} /><b>{format(r.value)}</b></span></div>))}</div>;
+      <span className="bar-track"><i className={!highlight || highlight === r.key ? "" : "muted"} style={{ width: `calc((100% - ${room}rem) * ${r.value / max})` }} /><b>{format(r.value)}</b></span></div>))}</div>;
 }
 
 export function Spark({ values, forecast, label }) {

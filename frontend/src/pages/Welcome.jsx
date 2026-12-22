@@ -2,7 +2,14 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../api";
 import { ThemeButton } from "../App";
+import { FieldTile } from "../components";
+import { look } from "../looks";
 import { useApp } from "../state";
+
+// Examples of the kinds of reasons the site gives
+const SAMPLES = [["Neuroscience", "Brain Imaging", "You chose the topic Brain Imaging."], ["Web, Search & Text", "Recommender Systems", "7 of the 50 researchers most like you saved it."],
+  ["Machine Learning & Statistics", "Machine Learning", "It shares key terms with your papers."]];
+const DEMO_FIELDS = { recsys: "Web, Search & Text", neuro: "Neuroscience", vision: "Machine Learning & Statistics", genetics: "Gene Regulation & Disease", social: "Social Science, Education & HCI" };
 
 export default function Welcome() {
   const { enter } = useApp();
@@ -29,9 +36,10 @@ export default function Welcome() {
         <section>
           <h1>Find your next paper, and know why it was chosen.</h1>
           <p className="lead">Tell us what you study. ResearchHub learns from what you save and like, and gives a reason for every suggestion.</p>
+          <div className="fan" aria-hidden="true">{SAMPLES.map(([field, topic, why]) => <div key={topic} style={look(field).style}><FieldTile field={field} /><b>{topic}</b><small>{why}</small></div>)}</div>
           <h2>Look around as a real researcher</h2>
           <p>Each demo opens a private copy of an anonymous reading list from the CiteULike dataset.</p>
-          <div className="demos">{demos.map((d) => <button key={d.key} className="btn" disabled={busy} onClick={() => run(`auth/demo/${d.key}`, undefined, "/")}>{d.name.replace(" researcher", "")}</button>)}</div>
+          <div className="demos">{demos.map((d) => <button key={d.key} className="demo" style={look(DEMO_FIELDS[d.key]).style} disabled={busy} onClick={() => run(`auth/demo/${d.key}`, undefined, "/")}><FieldTile field={DEMO_FIELDS[d.key]} />{d.name.replace(" researcher", "")}</button>)}</div>
         </section>
         <section className="panel" aria-label="Account">
           <div className="segmented" role="group" aria-label="Choose">{[["register", "Create account"], ["login", "Log in"]].map(([k, l]) =>

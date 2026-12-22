@@ -33,7 +33,7 @@ DEMOS = {"recsys": (16, "Recommender systems researcher"), "neuro": (62, "Neuros
 N_PAPERS, N_TOPICS = 16980, 60
 Username = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=30, pattern=r"^[A-Za-z0-9_.-]+$")]
 Keyword = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=60)]
-Background = Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)]
+Role = Literal["", "student", "phd", "researcher", "professor", "doctor", "engineer", "curious"]
 TopicId = Annotated[int, Field(ge=0, lt=N_TOPICS)]
 
 
@@ -54,14 +54,14 @@ class LibraryEntry(BaseModel):
 
 class Welcome(BaseModel):
     topics: list[TopicId] = Field(min_length=1, max_length=20)
-    background: Background = ""
+    role: Role = ""
 
 
 class Interests(BaseModel):
     topics: list[TopicId] = Field(default=[], max_length=20)
     hidden_topics: list[TopicId] = Field(default=[], max_length=40)
     keywords: list[Keyword] = Field(default=[], max_length=20)
-    background: Background = ""
+    role: Role = ""
 
 
 def build_service():
@@ -95,7 +95,7 @@ def create_app(db: Database | None = None, service=None, site=None) -> FastAPI:
         scheme, _, token = authorization.partition(" ")
         if scheme.lower() == "bearer" and token:
             with db.app() as c:
-                row = c.execute("SELECT u.id, u.username, u.display_name, u.dataset_row, u.is_admin, u.onboarded, u.background FROM sessions s JOIN users u ON u.id = s.user_id "
+                row = c.execute("SELECT u.id, u.username, u.display_name, u.dataset_row, u.is_admin, u.onboarded, u.role FROM sessions s JOIN users u ON u.id = s.user_id "
                                 "WHERE s.token_hash = ? AND s.expires_at > ?", (security.token_hash(token), int(time.time()))).fetchone()
             if row:
                 return {**dict(row), "token": token}
@@ -118,7 +118,7 @@ def create_app(db: Database | None = None, service=None, site=None) -> FastAPI:
             prefs = c.execute("SELECT kind, value FROM interests WHERE user_id = ? ORDER BY rowid", (user["id"],)).fetchall()
         pick = lambda k: [r["value"] for r in prefs if r["kind"] == k]
         return {"history": history, "dismissed": dismissed, "topics": list(map(int, pick("topic"))),
-                "hidden": list(map(int, pick("hidden_topic"))), "keywords": pick("keyword"), "about": " ".join([*pick("keyword"), user["background"]])}
+                "hidden": list(map(int, pick("hidden_topic"))), "keywords": pick("keyword"), "about": " ".join(pick("keyword"))}
 
     def simple(rows):
         """Readers see the main reasons; the scores behind them are for the administrator."""
@@ -186,13 +186,13 @@ def create_app(db: Database | None = None, service=None, site=None) -> FastAPI:
                 "is_admin": bool(user["is_admin"]), "needs_welcome": not (user["onboarded"] or user["is_admin"] or user["dataset_row"] is not None),
                 "saved": len(ctx["history"]), "detected": detected,
                 "interests": {"topics": ctx["topics"], "hidden_topics": ctx["hidden"], "keywords": ctx["keywords"],
-                              "background": user["background"]}}
+                              "role": user["role"]}}
 
     @app.put("/api/welcome", status_code=204, tags=["profile"])
     def welcome(body: Welcome, user: User, db: DB):
-        """First visit: the preferred topics are required, the background is optional."""
+        """First visit: the preferred topics are required, the occupation is optional."""
         with db.app() as c:
-            c.execute("UPDATE users SET onboarded = 1, background = ? WHERE id = ?", (body.background, user["id"]))
+            c.execute("UPDATE users SET onboarded = 1, role = ? WHERE id = ?", (body.role, user["id"]))
             c.execute("DELETE FROM interests WHERE user_id = ? AND kind IN ('topic', 'hidden_topic')", (user["id"],))
             c.executemany("INSERT INTO interests VALUES (?, 'topic', ?)", [(user["id"], str(t)) for t in dict.fromkeys(body.topics)])
 
@@ -204,7 +204,7 @@ def create_app(db: Database | None = None, service=None, site=None) -> FastAPI:
         rows = [("topic", str(t)) for t in dict.fromkeys(body.topics)] + [("hidden_topic", str(t)) for t in dict.fromkeys(body.hidden_topics)]
         rows += [("keyword", k) for k in dict.fromkeys(k.lower() for k in body.keywords)]
         with db.app() as c:
-            c.execute("UPDATE users SET background = ? WHERE id = ?", (body.background, user["id"]))
+            c.execute("UPDATE users SET role = ? WHERE id = ?", (body.role, user["id"]))
             c.execute("DELETE FROM interests WHERE user_id = ?", (user["id"],))
             c.executemany("INSERT INTO interests VALUES (?, ?, ?)", [(user["id"], *r) for r in rows])
         return {"saved": len(rows)}
@@ -264,11 +264,6 @@ def create_app(db: Database | None = None, service=None, site=None) -> FastAPI:
     def topics(service: Service):
         return service.e.topics
 
-    @app.get("/api/topics/suggested", tags=["papers"])
-    def suggested(service: Service, text: Annotated[str, Query(max_length=500)] = ""):
-        """Topics that match a free description, for example a background."""
-        return service.suggest_topics(text)
-
     @app.get("/api/papers", tags=["papers"])
     def search(db: DB, service: Service, q: Annotated[str, Query(max_length=200)] = "",
                topic: Annotated[int | None, Query(ge=0, lt=N_TOPICS)] = None, field: Annotated[int | None, Query(ge=0, lt=12)] = None,
@@ -327,7 +322,7 @@ def create_app(db: Database | None = None, service=None, site=None) -> FastAPI:
         """Hybrid list. A person without saved papers gets the cold-start list instead."""
         ctx = context(db, user)
         if not ctx["history"]:
-            return {"mode": "cold_start", **service.cold_start(topic or ctx["topics"], k, ctx["dismissed"], ctx["about"], ctx["hidden"])}
+            return {"mode": "cold_start", **service.cold_start(topic or ctx["topics"], k, ctx["dismissed"], ctx["about"], ctx["hidden"], user["role"])}
         found = service.for_you(ctx["history"], k, diverse, topic, ctx["hidden"], user["dataset_row"], ctx["dismissed"], ctx["topics"], ctx["about"])
         return {"mode": "hybrid", "papers": simple(found["papers"])}
 
@@ -367,8 +362,16 @@ def create_app(db: Database | None = None, service=None, site=None) -> FastAPI:
             usage = {"accounts": count(f"SELECT COUNT(*) FROM {real}"), "saved": count(f"SELECT COUNT(*) FROM library WHERE user_id IN {real}"),
                      "liked": count(f"SELECT COUNT(*) FROM marks WHERE kind = 'liked' AND user_id IN {real}"),
                      "watchlist": count(f"SELECT COUNT(*) FROM marks WHERE kind = 'watchlist' AND user_id IN {real}"),
+                     "roles": dict(c.execute(f"SELECT role, COUNT(*) FROM users WHERE role != '' AND id IN {real} GROUP BY role ORDER BY 2 DESC").fetchall()),
                      "dismissed": count(f"SELECT COUNT(*) FROM dismissed WHERE user_id IN {real}")}
-        return {"usage": usage, "dataset": read("eda_summary"), "quality": read("system_quality"), "speed": read("system_speed"),
+        # accuracy metrics and system metrics of the same models, side by side
+        quality = read("system_quality")
+        accuracy = {m["model"]: m for m in read("results_step3")["models"]} | {f"hybrid_{k}": v for k, v in read("results_hybrid").items()}
+        for name, row in quality.items():
+            row.update({k: accuracy[name][k] for k in ("precision", "recall", "map", "mrr") if name in accuracy})
+        return {"usage": usage, "dataset": read("eda_summary"), "quality": quality, "speed": read("system_speed"), "scale": read("system_scale"),
+                "diversity": read("strategy_diversity"), "discovery": read("strategy_discovery"), "preferences": read("strategy_preferences"),
+                "places": read("strategy_places"), "explanations": read("explanations"),
                 "trends": read("strategy_trends"), "cold_start": read("strategy_coldstart"), "breadth": read("researcher_breadth")}
 
     @admin.get("/inspect/{key}")

@@ -19,7 +19,7 @@ Explanations use rules, not a language model, so they cannot invent facts.
 | Shared terms | At least 2 informative terms in common | "It shares key terms with your papers: multilevel, latent..." | TF-IDF |
 | Close meaning | Embedding similarity of at least 0.35 | "Its abstract is close in meaning to X." | MiniLM |
 | Chosen topic | The reader follows the topic | "You chose the topic Machine Learning." | Declared preference |
-| Keywords or background | Words in common with what the reader wrote | "It matches your keywords or background: text mining." | Declared preference |
+| Keywords | The paper contains keywords the reader added | "It matches your keywords: text mining." | Declared preference |
 | Topic | Always | "Topic: Statistics & Econometrics, like 6 of your 13 papers." | Supporting fact |
 | Citation | A citation links it to a saved paper | "A citation links it to X." | Supporting fact |
 

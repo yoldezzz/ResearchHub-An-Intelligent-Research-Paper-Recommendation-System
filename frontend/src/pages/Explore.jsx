@@ -24,7 +24,7 @@ export default function Explore() {
   const fields = [...new Map(topics.map((t) => [t.field, t.field_name]))];
   const inField = topics.filter((t) => !get("field") || t.field === Number(get("field"))).sort((a, b) => a.name.localeCompare(b.name));
   return (<>
-    <PageHead title="Explore">Search 16,980 papers by words, tag or topic.</PageHead>
+    <PageHead title="Explore">Search 16,980 papers by words, tag or topic. Author names are not part of this collection.</PageHead>
     <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); change({ q: text.trim(), tag: tag.trim() }); }}>
       <input type="search" aria-label="Search papers" placeholder="Words in the title, abstract or tags" value={text} maxLength={200} onChange={(e) => setText(e.target.value)} />
       <input className="tag" aria-label="Tag" placeholder="Exact tag" value={tag} maxLength={60} onChange={(e) => setTag(e.target.value)} />

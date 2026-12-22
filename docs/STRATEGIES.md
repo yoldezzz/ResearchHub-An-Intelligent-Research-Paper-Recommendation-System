@@ -47,7 +47,7 @@ paper, the normal hybrid takes over.
 
 ### Declared preferences after sign-up
 
-New readers must choose at least one topic. They can also describe a background and later like papers or put them on a watchlist.
+New readers must choose at least one topic. They can also give an occupation, and later like papers or put them on a watchlist.
 
 - **Saved, liked and watchlist papers count the same.** The dataset only contains bookmarks, so different weights could not be tested.
 - **Chosen topics add 1.0 to the score.** `evaluate_strategies.py preferences` tried strengths from 0 to 4 on half of the 500 new researchers.
@@ -56,8 +56,10 @@ New readers must choose at least one topic. They can also describe a background 
 - **Two places are kept for followed topics missing from the list**, so that following a new topic is always visible. This costs some accuracy:
   0.1085 to 0.1047 with 3 saved papers (95% interval of the difference -0.0069 to -0.0010) and 0.1522 to 0.1491 with 10 (-0.0062 to 0.0000).
   It is a choice in favour of the reader's control.
-- **Background and keywords** are matched with TF-IDF and add up to 1.0. Before anything is saved, every second paper comes from this match.
-  This part has **not been evaluated**: the dataset has no backgrounds.
+- **Keywords** are matched with TF-IDF and add up to 1.0. Before anything is saved, every second paper comes from this match.
+- **Occupation**, before anything is saved and without keywords: every second paper is an introduction or survey (student, curious reader)
+  or a recently added paper (other occupations). Introductions are found by words in the title.
+- Keywords and occupation have **not been evaluated**: the dataset contains neither.
 
 ## 4.3 Discovery
 

@@ -1,4 +1,169 @@
 {
+  "preprocessing": {
+    "train": 143629,
+    "val": 20447,
+    "test": 40910,
+    "papers_without_train_bookmark": 90,
+    "test_pairs_on_papers_without_train_bookmark": 110,
+    "tags_kept": 6746,
+    "papers_without_kept_tag": 3571,
+    "non_english_abstracts": 44,
+    "empty_abstracts": 0,
+    "duplicate_records_linked": 25,
+    "seed": 42
+  },
+  "researchers_by_bookmarks": [
+    {
+      "range": "10-14",
+      "count": 1510
+    },
+    {
+      "range": "15-24",
+      "count": 1576
+    },
+    {
+      "range": "25-49",
+      "count": 1403
+    },
+    {
+      "range": "50-99",
+      "count": 676
+    },
+    {
+      "range": "100-199",
+      "count": 304
+    },
+    {
+      "range": "200 or more",
+      "count": 82
+    }
+  ],
+  "papers_by_bookmarks": [
+    {
+      "range": "1-4",
+      "count": 1541
+    },
+    {
+      "range": "5-9",
+      "count": 7590
+    },
+    {
+      "range": "10-19",
+      "count": 5928
+    },
+    {
+      "range": "20-49",
+      "count": 1627
+    },
+    {
+      "range": "50-99",
+      "count": 247
+    },
+    {
+      "range": "100 or more",
+      "count": 47
+    }
+  ],
+  "top_tags": [
+    {
+      "name": "network",
+      "papers": 1862
+    },
+    {
+      "name": "review",
+      "papers": 1785
+    },
+    {
+      "name": "bioinformatics",
+      "papers": 1540
+    },
+    {
+      "name": "evolution",
+      "papers": 1373
+    },
+    {
+      "name": "methods",
+      "papers": 1092
+    },
+    {
+      "name": "genomics",
+      "papers": 1020
+    },
+    {
+      "name": "software",
+      "papers": 1017
+    },
+    {
+      "name": "genome",
+      "papers": 832
+    },
+    {
+      "name": "algorithm",
+      "papers": 824
+    },
+    {
+      "name": "model",
+      "papers": 820
+    },
+    {
+      "name": "protein",
+      "papers": 781
+    },
+    {
+      "name": "statistics",
+      "papers": 774
+    }
+  ],
+  "top_keywords": [
+    {
+      "name": "new",
+      "papers": 4441
+    },
+    {
+      "name": "results",
+      "papers": 4314
+    },
+    {
+      "name": "information",
+      "papers": 4285
+    },
+    {
+      "name": "analysis",
+      "papers": 4055
+    },
+    {
+      "name": "based",
+      "papers": 3329
+    },
+    {
+      "name": "two",
+      "papers": 3255
+    },
+    {
+      "name": "different",
+      "papers": 3182
+    },
+    {
+      "name": "systems",
+      "papers": 3118
+    },
+    {
+      "name": "show",
+      "papers": 3113
+    },
+    {
+      "name": "model",
+      "papers": 3059
+    },
+    {
+      "name": "methods",
+      "papers": 2959
+    },
+    {
+      "name": "approach",
+      "papers": 2958
+    }
+  ],
   "users": 5551,
   "papers": 16980,
   "bookmarks": 204986,

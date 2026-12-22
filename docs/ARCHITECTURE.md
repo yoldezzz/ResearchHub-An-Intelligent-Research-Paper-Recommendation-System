@@ -51,8 +51,8 @@ run and to test, and the boundaries allow them to be separated later.
 |---|---|
 | `POST /api/auth/register`, `login`, `logout` | Accounts |
 | `POST /api/auth/demo/{key}` | Private copy of one of five real, anonymous dataset researchers |
-| `GET /api/profile`, `PUT /api/interests` | Learned interests; chosen topics, hidden topics, keywords, background |
-| `PUT /api/welcome`, `GET /api/topics/suggested` | First visit: required topics, optional background, topics suggested from it |
+| `GET /api/profile`, `PUT /api/interests` | Learned interests; chosen topics, hidden topics, keywords, occupation |
+| `PUT /api/welcome` | First visit: required topics, optional occupation |
 | `GET/PUT/DELETE /api/library/{id}` | Saved and read papers |
 | `PUT/DELETE /api/marks/liked/{id}`, `.../watchlist/{id}` | Likes and watchlist |
 | `PUT /api/dismissed/{id}` | "Not interested" |
@@ -88,4 +88,4 @@ then a few seconds.
 ## Tests
 
 `tests/test_api.py` covers the journey of a new user, separation between users, expired logins, password storage,
-hostile search text, invalid ids, demo profiles, administrator access, likes, watchlist, background and followed topics.
+hostile search text, invalid ids, demo profiles, administrator access, likes, watchlist, occupation and followed topics.

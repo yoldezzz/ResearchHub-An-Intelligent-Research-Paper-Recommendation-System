@@ -73,7 +73,7 @@ def explain(engine: Engine, state: State, rec: Recommendation, supporting: bool 
         out.append(Reason("chosen_topic", "model", f"You chose the topic {engine.topics[engine.topic[p]]['name']}.", PREFERENCE, []))
     words = engine.shared_words(state.about, p) if state.about is not None else []
     if words:
-        out.append(Reason("about_you", "model", f"It matches your keywords or background: {', '.join(words[:4])}.",
+        out.append(Reason("about_you", "model", f"It matches your keywords: {', '.join(words[:4])}.",
                           parts["preferences"] - PREFERENCE * (engine.topic[p] in state.topics), []))
     out.sort(key=lambda r: -r.strength)
 
@@ -103,7 +103,7 @@ def explain_order(recs: list[Recommendation]) -> list[str]:
         gap = a.score - b.score
         names = [("what similar researchers saved", gain(PEOPLE)), ("similarity of the text to your papers", gain(TEXT))]
         if gain(("preferences",)):
-            names.append(("your chosen topics and background", gain(("preferences",))))
+            names.append(("your chosen topics and keywords", gain(("preferences",))))
         names.sort(key=lambda t: -t[1])
         (win, w), (other, o) = names[0], names[-1]
         if gap < 0.02 * abs(a.score):

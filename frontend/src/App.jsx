@@ -1,7 +1,8 @@
-import { BarChart3, Bookmark, Compass, LineChart, ListOrdered, LogOut, Moon, Search, SlidersHorizontal, Sparkles, Sun, TrendingUp } from "lucide-react";
+import { BarChart3, Bookmark, Compass, LineChart, ListOrdered, LogOut, Moon, Search, Sparkles, Sun, Table2, TrendingUp, UserRound, WandSparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { HashRouter, Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { AppProvider, useApp } from "./state";
+import Dataset from "./pages/Dataset";
 import Discover from "./pages/Discover";
 import Explore from "./pages/Explore";
 import ForYou from "./pages/ForYou";
@@ -11,13 +12,14 @@ import Library from "./pages/Library";
 import Paper from "./pages/Paper";
 import Results from "./pages/Results";
 import Start from "./pages/Start";
+import Strategies from "./pages/Strategies";
 import Trending from "./pages/Trending";
 import Trends from "./pages/Trends";
 import Welcome from "./pages/Welcome";
 
 const NAV = [["/", "For you", Sparkles], ["/discover", "Discover", Compass], ["/trending", "Trending", TrendingUp], ["/explore", "Explore", Search],
-  ["/library", "Library", Bookmark], ["/interests", "Interests", SlidersHorizontal]];
-const ADMIN_NAV = [["/", "Results", BarChart3], ["/inspect", "How it decides", ListOrdered], ["/trends", "Trends", LineChart], ["/explore", "Explore", Search]];
+  ["/library", "Library", Bookmark], ["/interests", "Profile", UserRound]];
+const ADMIN_NAV = [["/", "Results", BarChart3], ["/dataset", "Dataset", Table2], ["/inspect", "How it decides", ListOrdered], ["/strategies", "Strategies", WandSparkles], ["/trends", "Trends", LineChart], ["/explore", "Explore", Search]];
 
 export function ThemeButton() {
   const system = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
@@ -58,6 +60,7 @@ function Shell() {
       <main><Routes>
         {profile.is_admin ? <>
           <Route path="/" element={<Results />} /><Route path="/inspect" element={<Inspect />} /><Route path="/trends" element={<Trends />} />
+          <Route path="/dataset" element={<Dataset />} /><Route path="/strategies" element={<Strategies />} />
         </> : <>
           <Route path="/" element={<ForYou />} /><Route path="/discover" element={<Discover />} /><Route path="/trending" element={<Trending />} />
           <Route path="/library" element={<Library />} /><Route path="/interests" element={<Interests />} />

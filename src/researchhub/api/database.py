@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS interests(
 """
 
 # Columns added after the first version; existing accounts are kept
-NEW_COLUMNS = {"is_admin": "INTEGER NOT NULL DEFAULT 0", "onboarded": "INTEGER NOT NULL DEFAULT 0", "background": "TEXT NOT NULL DEFAULT ''"}
+NEW_COLUMNS = {"is_admin": "INTEGER NOT NULL DEFAULT 0", "onboarded": "INTEGER NOT NULL DEFAULT 0", "role": "TEXT NOT NULL DEFAULT ''"}
 
 CATALOG_SCHEMA = """
 CREATE TABLE papers(id INTEGER PRIMARY KEY, title TEXT NOT NULL, abstract TEXT NOT NULL, topic INTEGER NOT NULL,

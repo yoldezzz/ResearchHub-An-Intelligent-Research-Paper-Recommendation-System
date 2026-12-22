@@ -104,7 +104,17 @@ def main():
     axes[0].set_ylabel("% of tagged papers")
     save(fig, "05_topic_share_by_id_order")
 
+    def ranges(v, edges):
+        """Number of values in each range; the last one is open."""
+        pairs = zip(edges, edges[1:] + [None])
+        return [{"range": f"{a} or more" if b is None else f"{a}-{b - 1}", "count": int(((v >= a) & (v < (b or np.inf))).sum())} for a, b in pairs]
+
     summary = {
+        "preprocessing": json.loads((config.PROCESSED / "summary.json").read_text(encoding="utf-8")),
+        "researchers_by_bookmarks": ranges(per_user, [10, 15, 25, 50, 100, 200]),
+        "papers_by_bookmarks": ranges(per_paper, [1, 5, 10, 20, 50, 100]),
+        "top_tags": [{"name": names[i].replace("_", " "), "papers": int(tag_n[i])} for i in range(12)],
+        "top_keywords": [{"name": vocab[i], "papers": int(df[i])} for i in top[:12]],
         "users": x.shape[0], "papers": x.shape[1], "bookmarks": int(x.nnz),
         "sparsity": round(1 - x.nnz / np.prod(x.shape), 5),
         "bookmarks_per_user": {k: float(f(per_user)) for k, f in

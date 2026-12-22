@@ -1,5 +1,6 @@
 """One entry point for the application: every recommendation strategy, with its explanation."""
 import json
+import re
 from itertools import zip_longest
 
 import numpy as np
@@ -10,6 +11,8 @@ from .explain import explain, explain_order
 
 DIVERSITY = 0.6        # chosen on validation: scripts/evaluate_strategies.py diversity
 FOLLOWED_PLACES = 2    # places kept for followed topics, so that following a new topic is always visible
+BEGINNERS = ("student", "curious")
+OVERVIEW = re.compile(r"\b(introduction|introductory|tutorial|survey|review|overview|primer|guide|handbook|beginner)", re.I)
 RECENT_SLICES = 4      # out of 40: the newest tenth of the papers
 
 
@@ -21,6 +24,7 @@ class Recommender:
         order = np.argsort(engine.papers.citeulike_id.to_numpy(), kind="stable")
         self.recent = np.zeros(len(order), bool)
         self.recent[order[-len(order) * RECENT_SLICES // self.trends["slices"]:]] = True
+        self.overview = np.array([bool(OVERVIEW.search(t)) and "peer review" not in t.lower() for t in engine.titles])
         self.links = np.diff(engine.citations.indptr)
 
     # -------------------------------------------------------------- helpers
@@ -93,7 +97,7 @@ class Recommender:
         out = self._explained(state, ranked) if state else [{**self.paper(p), "reasons": []} for p in ranked]
         for row in out:
             words = e.shared_words(q, row["id"]) if match is not None else []
-            extra = [{"rule": "keywords", "kind": "model", "papers": [], "text": f"It matches your keywords or background: {', '.join(words[:4])}."}] if words else []
+            extra = [{"rule": "keywords", "kind": "model", "papers": [], "text": f"It matches your keywords: {', '.join(words[:4])}."}] if words else []
             if row["topic_id"] in topics:
                 extra.append({"rule": "chosen_topic", "kind": "model", "papers": [], "text": f"You chose the topic {row['topic']}."})
             text_rules = [r for r in row["reasons"] if r["rule"] in ("shared_terms", "close_meaning") or r["kind"] == "supporting"]
@@ -156,39 +160,36 @@ class Recommender:
                 "hybrid_from_content": len(ids["hybrid"] & ids["content"]),
                 "hybrid_from_collaborative": len(ids["hybrid"] & ids["collaborative"])}
 
-    def suggest_topics(self, text, n=6):
-        """Topics whose papers best match a free description of the person."""
-        _, match = self.e.match_text(text)
-        if match is None:
-            return []
-        best = [np.sort(match[self.e.topic == t])[-20:].mean() for t in range(len(self.e.topics))]
-        return [int(t) for t in np.argsort(best)[::-1][:n] if best[t] > 0.3 * max(best)]
-
-    def cold_start(self, topics=(), k=10, dismissed=(), about="", hide_topics=()):
+    def cold_start(self, topics=(), k=10, dismissed=(), keywords="", hide_topics=(), role=""):
         """4.4: nothing saved yet. Popular papers, inside the chosen topics if there are any.
-        With a background or keywords, every second paper is the best match of that text instead."""
+        Every second paper follows the keywords or, without keywords, the occupation:
+        introductions and surveys for beginners, recent papers for the others."""
         e = self.e
-        ids = (st.popular_in_topics(e.popularity, e.topic, topics, dismissed, k) if len(topics)
-               else st.popular(e.popularity, dismissed, k))
-        ids = ids[~np.isin(e.topic[ids], list(hide_topics))]
-        query, match = e.match_text(about)
-        by_text = []
+        allowed = ~np.isin(e.topic, list(hide_topics))
+        allowed[np.asarray(dismissed, dtype=int)] = False
+
+        def best(value, ok):
+            """Best papers of each topic in turn; without topics, best papers overall."""
+            value = np.where(ok & allowed, value, -1.0)
+            ids = st.popular_in_topics(value, e.topic, topics, (), k) if len(topics) else st.popular(value, (), k)
+            return [int(p) for p in ids if value[p] >= 0]
+
+        where = "in {topic}, a topic you chose" if len(topics) else "in the whole library"
+        popular = {p: "Saved by {saves} researchers, among the most saved " + where + "." for p in best(e.popularity, True)}
+        query, match = e.match_text(keywords)
         if match is not None:
-            ok = (match > 0) & (np.isin(e.topic, list(topics)) if len(topics) else ~np.isin(e.topic, list(hide_topics)))
-            ok[np.asarray(dismissed, dtype=int)] = False
-            by_text = [int(p) for p in np.argsort(-np.where(ok, match, -1), kind="stable")[:k] if ok[p]]
-            mixed = [p for pair in zip_longest(by_text, map(int, ids)) for p in pair if p is not None]
-            ids = list(dict.fromkeys(mixed))[:k]
-        rows = []
-        for p in ids:
+            second = {p: f"It matches your keywords: {', '.join(e.shared_words(query, p)[:4])}." for p in best(match, match > 0)}
+        elif role in BEGINNERS:
+            second = {p: "An introduction or overview: a good place to start." for p in best(e.popularity, self.overview)}
+        elif role:
+            second = {p: "One of the newest papers here, already saved by {saves} researchers." for p in best(e.popularity, self.recent)}
+        else:
+            second = {}
+        rows, reasons = [], {**popular, **second}
+        order = [p for pair in zip_longest(second, popular) for p in pair if p is not None]
+        for p in list(dict.fromkeys(order))[:k]:
             row = self.paper(p)
-            if p in by_text:
-                rows.append({**row, "reasons": [{"rule": "about_you", "kind": "model", "papers": [], "text":
-                    f"It matches your keywords or background: {', '.join(e.shared_words(query, p)[:4])}."}]})
-                continue
-            where = f"in {row['topic']}, a topic you chose" if len(topics) else "in the whole library"
-            rows.append({**row, "reasons": [{"rule": "popular", "kind": "model", "papers": [],
-                                             "text": f"Saved by {row['saves']} researchers, among the most saved {where}."}]})
+            rows.append({**row, "reasons": [{"rule": "first_visit", "kind": "model", "papers": [], "text": reasons[p].format(**row)}]})
         return {"papers": rows}
 
     def most_connected(self, k=10, topic=None):

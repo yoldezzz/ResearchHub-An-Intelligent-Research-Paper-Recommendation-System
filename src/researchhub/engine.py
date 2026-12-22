@@ -22,10 +22,6 @@ VAGUE = ACADEMIC | {"model", "models", "books", "system", "systems", "applicatio
                     "generalized", "missing", "techniques", "technique", "process", "processes", "information", "make",
                     "people", "way", "ways", "years", "good", "second", "understanding", "readers", "reader", "topics", "want",
                     "increasing", "importance", "interesting", "current", "useful", "usefulness", "additional", "order", "produce", "help"}
-# Words people use to describe themselves; they say nothing about the papers they want
-PERSONAL = {"student", "students", "university", "school", "degree", "master", "masters", "bachelor", "phd", "professor", "teacher",
-            "engineer", "researcher", "researchers", "interested", "interest", "interests", "work", "working", "studying", "study",
-            "background", "senior", "junior", "year", "job", "company", "learn", "love", "like", "want", "currently"}
 # Score added to a paper in a chosen topic, or to the best match of the declared text (scripts/evaluate_strategies.py preferences)
 PREFERENCE = 1.0
 PEOPLE, TEXT = ("als", "user_knn", "item_knn"), ("tfidf", "minilm")
@@ -110,7 +106,7 @@ class Engine:
     # ---------------------------------------------------------------- scoring
     def prepare(self, history, exclude_user: int | None = None, dismissed=(), topics=(), about="") -> State:
         """exclude_user: row of this person in the dataset, if any. dismissed: papers never to suggest.
-        topics, about: what the person declared (chosen topics; keywords and background as text)."""
+        topics, about: what the person declared (chosen topics; keywords as text)."""
         h = np.unique(np.asarray(history, dtype=int))
         if len(h) == 0:
             raise ValueError("empty history: use a cold-start strategy")
@@ -151,7 +147,7 @@ class Engine:
 
     def match_text(self, text: str):
         """Papers matching a free text, from 0 to 1. (None, None) if no useful word is known."""
-        words = " ".join(w for w in re.findall(r"[^\W_]+(?:-[^\W_]+)*", text.lower()) if w not in PERSONAL | VAGUE)
+        words = " ".join(w for w in re.findall(r"[^\W_]+(?:-[^\W_]+)*", text.lower()) if w not in VAGUE)
         query = self.vectorizer.transform([words])
         if not query.nnz:
             return None, None

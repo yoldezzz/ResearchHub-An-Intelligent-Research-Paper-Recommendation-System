@@ -164,6 +164,9 @@ def test_only_the_administrator_sees_the_details(api):
     assert api.get("/api/admin/inspect/ivan", headers=h).status_code == 404
     d = api.get("/api/admin/dashboard", headers=h).json()
     assert d["usage"]["accounts"] >= 2
+    assert all(0 < d["quality"][m][k] < 1 for m in ("hybrid_adaptive", "als", "content", "specter", "popularity") for k in ("precision", "recall", "ndcg", "map", "mrr"))
+    assert sum(r["count"] for r in d["dataset"]["researchers_by_bookmarks"]) == 5551
+    assert sum(r["count"] for r in d["dataset"]["papers_by_bookmarks"]) == 16980
     assert d["quality"]["hybrid_adaptive"]["ndcg"] > d["quality"]["als"]["ndcg"] > 0.2
     assert d["dataset"]["papers"] == 16980 and api.get("/api/health").json()["status"] == "ok"
 
@@ -179,23 +182,28 @@ def test_site_can_be_built_while_the_server_runs(tmp_path):
     assert r.status_code == 200 and "ResearchHub" in r.text
 
 
-def test_first_visit_asks_for_topics_and_uses_the_background(api):
+def test_first_visit_asks_for_topics_and_uses_the_occupation(api):
     h = account(api, "kate")
     get = lambda p, **q: api.get(f"/api/{p}", headers=h, params=q).json()
     assert get("profile")["needs_welcome"]
     assert api.put("/api/welcome", headers=h, json={"topics": []}).status_code == 422
-    plain = {p["id"] for p in get("recommendations/for-you")["papers"]}
-    text = "Senior business student working on collaborative filtering"
-    assert api.put("/api/welcome", headers=h, json={"topics": [39], "background": text}).status_code == 204
+    assert api.put("/api/welcome", headers=h, json={"topics": [39], "role": "pirate"}).status_code == 422
+    lists = {}
+    for role in ("", "student", "professor"):
+        assert api.put("/api/welcome", headers=h, json={"topics": [39, 57], "role": role}).status_code == 204
+        lists[role] = get("recommendations/for-you")["papers"]
+        assert len({p["id"] for p in lists[role]}) == 10 and {p["topic_id"] for p in lists[role]} == {39, 57}
     p = get("profile")
-    assert not p["needs_welcome"] and p["interests"]["topics"] == [39] and p["interests"]["background"] == text
-    r = get("recommendations/for-you")["papers"]
-    assert len({x["id"] for x in r}) == 10 and {x["topic_id"] for x in r} == {39} and {x["id"] for x in r} != plain
-    reasons = " ".join(q["text"] for x in r for q in x["reasons"])
-    assert "background: collaborative filtering" in reasons and "student" not in reasons
-    names = {t["topic"]: t["name"] for t in get("topics")}
-    assert "Recommender Systems" in {names[t] for t in get("topics/suggested", text=text)}
-    assert get("topics/suggested", text="I am a student") == get("topics/suggested", text="zzqqx") == []
+    assert not p["needs_welcome"] and p["interests"]["topics"] == [39, 57] and p["interests"]["role"] == "professor"
+    said = {role: " ".join(q["text"] for p in rows for q in p["reasons"]) for role, rows in lists.items()}
+    assert said["student"].count("good place to start") >= 3 and "newest" not in said["student"]
+    assert said["professor"].count("newest") >= 3 and "good place" not in said["professor"] + said[""]
+    first = lists["professor"][0]["id"]
+    api.put(f"/api/dismissed/{first}", headers=h)
+    api.put("/api/interests", headers=h, json={"topics": [39], "hidden_topics": [57], "keywords": ["trust"], "role": "student"})
+    rows = get("recommendations/for-you")["papers"]
+    assert {p["topic_id"] for p in rows} == {39} and first not in {p["id"] for p in rows}
+    assert "keywords: trust" in rows[0]["reasons"][0]["text"]
 
 
 def test_likes_and_watchlist_shape_the_recommendations(api):
@@ -235,5 +243,5 @@ def test_accounts_of_the_first_version_are_kept(tmp_path):
     db = Database(tmp_path, DIR / "catalog.db")
     Database(tmp_path, DIR / "catalog.db")        # opening twice is harmless
     with db.app() as c:
-        assert dict(c.execute("SELECT username, is_admin, onboarded, background FROM users").fetchone()) == {
-            "username": "old", "is_admin": 0, "onboarded": 0, "background": ""}
+        assert dict(c.execute("SELECT username, is_admin, onboarded, role FROM users").fetchone()) == {
+            "username": "old", "is_admin": 0, "onboarded": 0, "role": ""}

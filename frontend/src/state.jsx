@@ -35,6 +35,7 @@ export function AppProvider({ children }) {
 
   const refresh = useCallback(async () => {
     const [p, lib] = await Promise.all([api("profile"), api("library")]);
+    if (p.interests.role === undefined) throw new Error("The server is still running an older version. In its terminal press Ctrl+C, run python scripts/serve.py again, then reload this page.");
     setProfile(p);
     setLists(Object.fromEntries(Object.keys(KINDS).map((k) => [k, new Set(lib.filter((x) => x[k]).map((x) => x.id))])));
     return p;
@@ -63,7 +64,7 @@ export function AppProvider({ children }) {
     async enter(path, body) {
       const r = await api(path, { method: "POST", body });
       setToken(r.token);
-      return refresh();
+      try { return await refresh(); } catch (e) { setFailure(e.message); throw e; }
     },
     async leave() {
       await api("auth/logout", { method: "POST" }).catch(() => {});
