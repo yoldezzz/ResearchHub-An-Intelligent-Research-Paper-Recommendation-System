@@ -1,0 +1,52 @@
+[
+  {
+    "method": "kmeans k=40",
+    "topics": 40,
+    "papers_without_topic": 0.0,
+    "coherence_npmi": 0.29,
+    "tag_agreement": 5.35,
+    "stability_ari": 0.819,
+    "largest_topic": 599,
+    "seconds": 1
+  },
+  {
+    "method": "kmeans k=60",
+    "topics": 60,
+    "papers_without_topic": 0.0,
+    "coherence_npmi": 0.309,
+    "tag_agreement": 6.25,
+    "stability_ari": 0.743,
+    "largest_topic": 464,
+    "seconds": 1
+  },
+  {
+    "method": "kmeans k=80",
+    "topics": 80,
+    "papers_without_topic": 0.0,
+    "coherence_npmi": 0.301,
+    "tag_agreement": 6.9,
+    "stability_ari": 0.637,
+    "largest_topic": 376,
+    "seconds": 1
+  },
+  {
+    "method": "kmeans k=100",
+    "topics": 100,
+    "papers_without_topic": 0.0,
+    "coherence_npmi": 0.307,
+    "tag_agreement": 7.28,
+    "stability_ari": 0.644,
+    "largest_topic": 274,
+    "seconds": 2
+  },
+  {
+    "method": "kmeans k=130",
+    "topics": 130,
+    "papers_without_topic": 0.0,
+    "coherence_npmi": 0.302,
+    "tag_agreement": 7.91,
+    "stability_ari": 0.558,
+    "largest_topic": 259,
+    "seconds": 2
+  }
+]

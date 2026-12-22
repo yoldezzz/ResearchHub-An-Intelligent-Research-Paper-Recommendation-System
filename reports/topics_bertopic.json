@@ -1,0 +1,22 @@
+[
+  {
+    "method": "bertopic min_size=30",
+    "topics": 117,
+    "papers_without_topic": 0.255,
+    "coherence_npmi": 0.31,
+    "tag_agreement": 8.23,
+    "stability_ari": 0.592,
+    "largest_topic": 427,
+    "seconds": 79
+  },
+  {
+    "method": "bertopic min_size=60",
+    "topics": 64,
+    "papers_without_topic": 0.242,
+    "coherence_npmi": 0.308,
+    "tag_agreement": 4.91,
+    "stability_ari": 0.484,
+    "largest_topic": 1527,
+    "seconds": 75
+  }
+]

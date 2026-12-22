@@ -17,6 +17,8 @@ python scripts/hybrid_features.py val && python scripts/hybrid_features.py test
 python scripts/tune_hybrid.py tune && python scripts/tune_hybrid.py test
 python scripts/evaluate_system.py quality   # then: speed, scale (one at a time)
 python scripts/report_step4.py              # tables and figures
+python scripts/compare_topics.py kmeans && python scripts/compare_topics.py bertopic
+python scripts/build_topics.py && python scripts/classify_tags.py && python scripts/topic_map.py
 python -m pytest -q
 ```
 
@@ -37,7 +39,8 @@ Progress is tracked in [docs/ROADMAP.md](docs/ROADMAP.md).
 NDCG@10 on held-out bookmarks: **adaptive hybrid 0.279**, matrix factorization 0.261, LightGCN 0.245, user KNN 0.239, item KNN 0.231,
 TF-IDF with tags 0.157, MiniLM 0.123, TF-IDF 0.118, SPECTER 0.112, popularity 0.012.
 Details: [core models](docs/MODELS.md), [embeddings and deep learning](docs/DEEP_MODELS.md),
-[hybrid and full comparison](docs/HYBRID.md).
+[hybrid and full comparison](docs/HYBRID.md),
+[topics and classification](docs/TOPICS.md).
 
 ## Dataset citation
 

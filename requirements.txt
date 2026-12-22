@@ -7,6 +7,9 @@ pyarrow==24.0.0
 threadpoolctl==3.6.0
 torch==2.9.1
 sentence-transformers==6.3.0
+bertopic==0.17.4
+umap-learn==0.6.1
+hdbscan==0.8.44
 
 # tests and reference checks only
 pytest==9.2.0

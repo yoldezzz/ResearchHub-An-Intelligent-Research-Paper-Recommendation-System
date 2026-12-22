@@ -1,0 +1,86 @@
+{
+  "tags": 50,
+  "papers": {
+    "train": 9386,
+    "val": 1341,
+    "test": 2682
+  },
+  "models": {
+    "tfidf": {
+      "seconds": 16.8,
+      "threshold": 0.55,
+      "micro_f1": 0.551,
+      "macro_f1": 0.539,
+      "mean_average_precision": 0.527
+    },
+    "minilm": {
+      "seconds": 14.4,
+      "threshold": 0.85,
+      "micro_f1": 0.524,
+      "macro_f1": 0.516,
+      "mean_average_precision": 0.518
+    },
+    "average of both": {
+      "threshold": 0.65,
+      "micro_f1": 0.569,
+      "macro_f1": 0.558,
+      "mean_average_precision": 0.55
+    },
+    "always the most common tag": {
+      "micro_f1": 0.095,
+      "mean_average_precision": 0.04
+    }
+  },
+  "easiest_tags": [
+    [
+      "microrna",
+      0.86
+    ],
+    [
+      "mirna",
+      0.825
+    ],
+    [
+      "yeast",
+      0.819
+    ],
+    [
+      "ngs",
+      0.804
+    ],
+    [
+      "evolution",
+      0.782
+    ],
+    [
+      "network",
+      0.765
+    ]
+  ],
+  "hardest_tags": [
+    [
+      "silico",
+      0.351
+    ],
+    [
+      "neuroscience",
+      0.35
+    ],
+    [
+      "classification",
+      0.347
+    ],
+    [
+      "community",
+      0.344
+    ],
+    [
+      "systems_biology",
+      0.343
+    ],
+    [
+      "machine_learning",
+      0.317
+    ]
+  ]
+}

@@ -1,0 +1,1742 @@
+[
+ {
+  "topic": 0,
+  "name": "Cancer, Stem Cells & Aging",
+  "field": 8,
+  "field_name": "Gene Regulation & Disease",
+  "papers": 216,
+  "words": [
+   "cells",
+   "cell",
+   "cancer",
+   "mice",
+   "signaling",
+   "tumor",
+   "protein",
+   "stress",
+   "oxidative",
+   "expression"
+  ],
+  "tags": [
+   "aging",
+   "cancer",
+   "review",
+   "cell",
+   "stem_cells",
+   "drug",
+   "ros",
+   "stem"
+  ]
+ },
+ {
+  "topic": 1,
+  "name": "Information Retrieval",
+  "field": 7,
+  "field_name": "Web, Search & Text",
+  "papers": 398,
+  "words": [
+   "search",
+   "retrieval",
+   "query",
+   "web",
+   "user",
+   "information retrieval",
+   "queries",
+   "relevance",
+   "web search",
+   "users"
+  ],
+  "tags": [
+   "ir",
+   "search",
+   "information_retrieval",
+   "retrieval",
+   "query",
+   "web",
+   "information",
+   "search_engine"
+  ]
+ },
+ {
+  "topic": 2,
+  "name": "Gene & Metabolic Networks",
+  "field": 3,
+  "field_name": "Systems Biology & Proteins",
+  "papers": 311,
+  "words": [
+   "network",
+   "networks",
+   "gene",
+   "regulatory",
+   "genes",
+   "metabolic",
+   "biological",
+   "expression",
+   "pathways",
+   "regulatory networks"
+  ],
+  "tags": [
+   "network",
+   "systems_biology",
+   "pathway",
+   "gene",
+   "gene_networks",
+   "biological_networks",
+   "grn",
+   "regulatory_network"
+  ]
+ },
+ {
+  "topic": 3,
+  "name": "Online Communities",
+  "field": 1,
+  "field_name": "Social Science, Education & HCI",
+  "papers": 332,
+  "words": [
+   "social",
+   "online",
+   "internet",
+   "communities",
+   "communication",
+   "community",
+   "people",
+   "users",
+   "media",
+   "networking"
+  ],
+  "tags": [
+   "social",
+   "social_networks",
+   "community",
+   "online",
+   "web20",
+   "internet",
+   "collaboration",
+   "communication"
+  ]
+ },
+ {
+  "topic": 4,
+  "name": "RNA Sequencing & Splicing",
+  "field": 8,
+  "field_name": "Gene Regulation & Disease",
+  "papers": 250,
+  "words": [
+   "sequencing",
+   "splicing",
+   "expression",
+   "dna",
+   "cancer",
+   "rna-seq",
+   "genome",
+   "genes",
+   "human",
+   "alternative"
+  ],
+  "tags": [
+   "sequencing",
+   "rna_seq",
+   "ngs",
+   "rnaseq",
+   "transcriptome",
+   "transcriptomics",
+   "genomics",
+   "expression"
+  ]
+ },
+ {
+  "topic": 5,
+  "name": "Quantum Physics",
+  "field": 9,
+  "field_name": "Physics & Optics",
+  "papers": 191,
+  "words": [
+   "quantum",
+   "theory",
+   "mechanics",
+   "quantum mechanics",
+   "physics",
+   "entanglement",
+   "classical",
+   "field",
+   "computation",
+   "field theory"
+  ],
+  "tags": [
+   "quantum",
+   "physics",
+   "quantum_information",
+   "quantum_mechanics",
+   "entanglement",
+   "qft",
+   "quantum_computation",
+   "qm"
+  ]
+ },
+ {
+  "topic": 6,
+  "name": "Psychology & Cognition",
+  "field": 1,
+  "field_name": "Social Science, Education & HCI",
+  "papers": 271,
+  "words": [
+   "cognitive",
+   "mind",
+   "cognition",
+   "psychology",
+   "theory",
+   "science",
+   "emotions",
+   "emotion",
+   "mental",
+   "human"
+  ],
+  "tags": [
+   "psychology",
+   "cognition",
+   "mind",
+   "theory_of_mind",
+   "emotion",
+   "cognitive",
+   "tom",
+   "cognitive_science"
+  ]
+ },
+ {
+  "topic": 7,
+  "name": "Software Development",
+  "field": 0,
+  "field_name": "Software & Computer Systems",
+  "papers": 229,
+  "words": [
+   "software",
+   "code",
+   "software development",
+   "development",
+   "software engineering",
+   "source",
+   "engineering",
+   "open source",
+   "projects",
+   "open"
+  ],
+  "tags": [
+   "software_engineering",
+   "software",
+   "source",
+   "open_source",
+   "development",
+   "programmer",
+   "bug",
+   "engineering"
+  ]
+ },
+ {
+  "topic": 8,
+  "name": "Systems & Synthetic Biology",
+  "field": 3,
+  "field_name": "Systems Biology & Proteins",
+  "papers": 305,
+  "words": [
+   "networks",
+   "biology",
+   "biological",
+   "systems",
+   "cell",
+   "cellular",
+   "gene",
+   "noise",
+   "metabolic",
+   "regulatory"
+  ],
+  "tags": [
+   "systems_biology",
+   "synthetic_biology",
+   "biology",
+   "network",
+   "noise",
+   "gene_regulation",
+   "stochastic",
+   "stochasticity"
+  ]
+ },
+ {
+  "topic": 9,
+  "name": "Protein Structure & Docking",
+  "field": 3,
+  "field_name": "Systems Biology & Proteins",
+  "papers": 464,
+  "words": [
+   "protein",
+   "docking",
+   "binding",
+   "proteins",
+   "structures",
+   "ligand",
+   "conformational",
+   "structure",
+   "folding",
+   "residues"
+  ],
+  "tags": [
+   "protein",
+   "structure",
+   "docking",
+   "protein_structure",
+   "folding",
+   "protein_dynamics",
+   "protein_folding",
+   "protein_protein"
+  ]
+ },
+ {
+  "topic": 10,
+  "name": "Wireless Networks",
+  "field": 0,
+  "field_name": "Software & Computer Systems",
+  "papers": 288,
+  "words": [
+   "wireless",
+   "routing",
+   "network",
+   "sensor",
+   "networks",
+   "protocol",
+   "hoc",
+   "protocols",
+   "sensor networks",
+   "nodes"
+  ],
+  "tags": [
+   "wireless",
+   "routing",
+   "network",
+   "manet",
+   "adhoc",
+   "ad_hoc",
+   "80211",
+   "wireless_network"
+  ]
+ },
+ {
+  "topic": 11,
+  "name": "Knowledge Management & Innovation",
+  "field": 1,
+  "field_name": "Social Science, Education & HCI",
+  "papers": 271,
+  "words": [
+   "knowledge",
+   "organizational",
+   "organizations",
+   "innovation",
+   "management",
+   "companies",
+   "firms",
+   "knowledge management",
+   "organization",
+   "business"
+  ],
+  "tags": [
+   "knowledge_management",
+   "knowledge",
+   "organization",
+   "innovation",
+   "management",
+   "collaboration",
+   "organizational",
+   "km"
+  ]
+ },
+ {
+  "topic": 12,
+  "name": "Cooperation & Game Theory",
+  "field": 6,
+  "field_name": "Networks & Complex Systems",
+  "papers": 233,
+  "words": [
+   "cooperation",
+   "social",
+   "game",
+   "punishment",
+   "theory",
+   "group",
+   "individuals",
+   "behavior",
+   "games",
+   "economic"
+  ],
+  "tags": [
+   "cooperation",
+   "game_theory",
+   "economics",
+   "altruism",
+   "behavior",
+   "evol_game",
+   "evolutionary_game",
+   "games"
+  ]
+ },
+ {
+  "topic": 13,
+  "name": "Computer Vision",
+  "field": 2,
+  "field_name": "Machine Learning & Statistics",
+  "papers": 382,
+  "words": [
+   "image",
+   "images",
+   "object",
+   "recognition",
+   "segmentation",
+   "motion",
+   "shape",
+   "registration",
+   "texture",
+   "algorithm"
+  ],
+  "tags": [
+   "recognition",
+   "segmentation",
+   "image",
+   "image_processing",
+   "vision",
+   "computer_vision",
+   "tracking",
+   "registration"
+  ]
+ },
+ {
+  "topic": 14,
+  "name": "Programming Languages",
+  "field": 0,
+  "field_name": "Software & Computer Systems",
+  "papers": 377,
+  "words": [
+   "programming",
+   "languages",
+   "type",
+   "program",
+   "language",
+   "programs",
+   "haskell",
+   "logic",
+   "calculus",
+   "types"
+  ],
+  "tags": [
+   "haskell",
+   "functional_programming",
+   "types",
+   "programming",
+   "monads",
+   "programming_language",
+   "category_theory",
+   "compiler"
+  ]
+ },
+ {
+  "topic": 15,
+  "name": "Molecular Evolution",
+  "field": 4,
+  "field_name": "Genomes & Evolution",
+  "papers": 411,
+  "words": [
+   "evolution",
+   "selection",
+   "evolutionary",
+   "genes",
+   "gene",
+   "mutations",
+   "genetic",
+   "genome",
+   "human",
+   "species"
+  ],
+  "tags": [
+   "evolution",
+   "selection",
+   "genetics",
+   "genome",
+   "mutation",
+   "adaptation",
+   "primates",
+   "genomics"
+  ]
+ },
+ {
+  "topic": 16,
+  "name": "Microbial Communities",
+  "field": 4,
+  "field_name": "Genomes & Evolution",
+  "papers": 222,
+  "words": [
+   "microbial",
+   "diversity",
+   "bacterial",
+   "metagenomic",
+   "communities",
+   "gut",
+   "microbial communities",
+   "metagenomics",
+   "sequences",
+   "rrna"
+  ],
+  "tags": [
+   "metagenomics",
+   "microbes",
+   "microbiology",
+   "bacteria",
+   "microbiome",
+   "microbial",
+   "diversity",
+   "ecology"
+  ]
+ },
+ {
+  "topic": 17,
+  "name": "Bayesian Methods",
+  "field": 2,
+  "field_name": "Machine Learning & Statistics",
+  "papers": 217,
+  "words": [
+   "bayesian",
+   "models",
+   "markov",
+   "inference",
+   "probability",
+   "statistical",
+   "monte",
+   "carlo",
+   "distribution",
+   "monte carlo"
+  ],
+  "tags": [
+   "bayesian",
+   "bayes",
+   "statistics",
+   "graphical_models",
+   "bayesian_network",
+   "probability",
+   "mcmc",
+   "inference"
+  ]
+ },
+ {
+  "topic": 18,
+  "name": "Genome Sequencing & Assembly",
+  "field": 4,
+  "field_name": "Genomes & Evolution",
+  "papers": 348,
+  "words": [
+   "sequencing",
+   "reads",
+   "genome",
+   "sequence",
+   "assembly",
+   "genomes",
+   "dna",
+   "sequences",
+   "short",
+   "alignment"
+  ],
+  "tags": [
+   "sequencing",
+   "ngs",
+   "short_read",
+   "assembly",
+   "bioinformatics",
+   "software",
+   "next_generation_sequencing",
+   "next_generation"
+  ]
+ },
+ {
+  "topic": 19,
+  "name": "Visual Perception",
+  "field": 5,
+  "field_name": "Neuroscience",
+  "papers": 252,
+  "words": [
+   "visual",
+   "cortex",
+   "sensory",
+   "neurons",
+   "stimuli",
+   "visual cortex",
+   "neural",
+   "attention",
+   "stimulus",
+   "perception"
+  ],
+  "tags": [
+   "vision",
+   "visual",
+   "perception",
+   "attention",
+   "v1",
+   "neuroscience",
+   "cortex",
+   "coding"
+  ]
+ },
+ {
+  "topic": 20,
+  "name": "Biomedical Ontologies",
+  "field": 10,
+  "field_name": "Biological Databases & Ontologies",
+  "papers": 213,
+  "words": [
+   "ontology",
+   "ontologies",
+   "web",
+   "biomedical",
+   "semantic",
+   "services",
+   "biological",
+   "bioinformatics",
+   "integration",
+   "knowledge"
+  ],
+  "tags": [
+   "ontology",
+   "bioinformatics",
+   "semantic_web",
+   "semantic",
+   "web_services",
+   "database",
+   "ontologies",
+   "web"
+  ]
+ },
+ {
+  "topic": 21,
+  "name": "Clustering & Data Mining",
+  "field": 2,
+  "field_name": "Machine Learning & Statistics",
+  "papers": 183,
+  "words": [
+   "clustering",
+   "mining",
+   "algorithms",
+   "clusters",
+   "cluster",
+   "k-means",
+   "clustering algorithms",
+   "algorithm",
+   "similarity",
+   "techniques"
+  ],
+  "tags": [
+   "clustering",
+   "data_mining",
+   "datamining",
+   "mining",
+   "data",
+   "cluster",
+   "machine_learning",
+   "algorithm"
+  ]
+ },
+ {
+  "topic": 22,
+  "name": "Social Theory & Philosophy",
+  "field": 1,
+  "field_name": "Social Science, Education & HCI",
+  "papers": 396,
+  "words": [
+   "world",
+   "social",
+   "science",
+   "life",
+   "qualitative",
+   "political",
+   "people",
+   "theory",
+   "way",
+   "writing"
+  ],
+  "tags": [
+   "sociology",
+   "theory",
+   "philosophy",
+   "book",
+   "culture",
+   "anthropology",
+   "writing",
+   "politics"
+  ]
+ },
+ {
+  "topic": 23,
+  "name": "Distributed & Peer-to-Peer Systems",
+  "field": 0,
+  "field_name": "Software & Computer Systems",
+  "papers": 246,
+  "words": [
+   "peer-to-peer",
+   "distributed",
+   "file",
+   "systems",
+   "network",
+   "storage",
+   "scalable",
+   "nodes",
+   "overlay",
+   "peers"
+  ],
+  "tags": [
+   "p2p",
+   "distributed",
+   "peer_to_peer",
+   "overlay",
+   "dht",
+   "security",
+   "filesystem",
+   "replication"
+  ]
+ },
+ {
+  "topic": 24,
+  "name": "Climate Change",
+  "field": 11,
+  "field_name": "Ecology & Climate",
+  "papers": 184,
+  "words": [
+   "climate",
+   "climate change",
+   "change",
+   "forest",
+   "biodiversity",
+   "carbon",
+   "global",
+   "conservation",
+   "emissions",
+   "deforestation"
+  ],
+  "tags": [
+   "climate",
+   "climate_change",
+   "carbon",
+   "global",
+   "change",
+   "deforestation",
+   "redd",
+   "forest"
+  ]
+ },
+ {
+  "topic": 25,
+  "name": "Human-Computer Interaction",
+  "field": 1,
+  "field_name": "Social Science, Education & HCI",
+  "papers": 462,
+  "words": [
+   "design",
+   "user",
+   "interaction",
+   "computing",
+   "mobile",
+   "usability",
+   "users",
+   "interface",
+   "context-aware",
+   "context"
+  ],
+  "tags": [
+   "hci",
+   "design",
+   "interface",
+   "ubicomp",
+   "context",
+   "usability",
+   "mobile",
+   "interaction"
+  ]
+ },
+ {
+  "topic": 26,
+  "name": "Neural Coding",
+  "field": 5,
+  "field_name": "Neuroscience",
+  "papers": 374,
+  "words": [
+   "neurons",
+   "spike",
+   "neural",
+   "synaptic",
+   "neuronal",
+   "cortical",
+   "activity",
+   "firing",
+   "cortex",
+   "hippocampal"
+  ],
+  "tags": [
+   "coding",
+   "neuroscience",
+   "hippocampus",
+   "cortex",
+   "oscillations",
+   "neural",
+   "neural_coding",
+   "spikes"
+  ]
+ },
+ {
+  "topic": 27,
+  "name": "Molecular Dynamics",
+  "field": 3,
+  "field_name": "Systems Biology & Proteins",
+  "papers": 227,
+  "words": [
+   "simulations",
+   "molecular",
+   "dynamics",
+   "molecular dynamics",
+   "force",
+   "simulation",
+   "energy",
+   "molecules",
+   "force field",
+   "dynamics simulations"
+  ],
+  "tags": [
+   "md",
+   "molecular_dynamics",
+   "simulation",
+   "force_field",
+   "molecular",
+   "dynamics",
+   "electrostatics",
+   "forcefield"
+  ]
+ },
+ {
+  "topic": 28,
+  "name": "Natural Language Processing",
+  "field": 7,
+  "field_name": "Web, Search & Text",
+  "papers": 363,
+  "words": [
+   "text",
+   "language",
+   "extraction",
+   "documents",
+   "words",
+   "word",
+   "semantic",
+   "document",
+   "model",
+   "models"
+  ],
+  "tags": [
+   "nlp",
+   "information_extraction",
+   "text",
+   "natural_language_processing",
+   "text_mining",
+   "parsing",
+   "topic",
+   "sentiment"
+  ]
+ },
+ {
+  "topic": 29,
+  "name": "Scholarly Publishing & Citations",
+  "field": 1,
+  "field_name": "Social Science, Education & HCI",
+  "papers": 207,
+  "words": [
+   "citation",
+   "articles",
+   "journals",
+   "scientific",
+   "citations",
+   "access",
+   "impact",
+   "scholarly",
+   "open access",
+   "google"
+  ],
+  "tags": [
+   "citation",
+   "bibliometrics",
+   "publishing",
+   "science",
+   "scientometrics",
+   "open_access",
+   "citation_analysis",
+   "impact_factor"
+  ]
+ },
+ {
+  "topic": 30,
+  "name": "Education & E-Learning",
+  "field": 1,
+  "field_name": "Social Science, Education & HCI",
+  "papers": 281,
+  "words": [
+   "learning",
+   "students",
+   "education",
+   "games",
+   "educational",
+   "teaching",
+   "design",
+   "instructional",
+   "teachers",
+   "classroom"
+  ],
+  "tags": [
+   "learning",
+   "education",
+   "e_learning",
+   "elearning",
+   "teaching",
+   "games",
+   "pedagogy",
+   "literacy"
+  ]
+ },
+ {
+  "topic": 31,
+  "name": "Optics & Microscopy",
+  "field": 9,
+  "field_name": "Physics & Optics",
+  "papers": 280,
+  "words": [
+   "optical",
+   "quantum",
+   "cavity",
+   "microscopy",
+   "light",
+   "laser",
+   "atomic",
+   "mechanical",
+   "physics",
+   "graphene"
+  ],
+  "tags": [
+   "microscopy",
+   "optics",
+   "review",
+   "optical",
+   "experiment",
+   "cavity",
+   "optomechanics",
+   "colloids"
+  ]
+ },
+ {
+  "topic": 32,
+  "name": "Network Science",
+  "field": 6,
+  "field_name": "Networks & Complex Systems",
+  "papers": 371,
+  "words": [
+   "networks",
+   "network",
+   "social",
+   "graphs",
+   "social networks",
+   "nodes",
+   "graph",
+   "structure",
+   "complex networks",
+   "degree"
+  ],
+  "tags": [
+   "network",
+   "social_networks",
+   "graph",
+   "complex_networks",
+   "social_network_analysis",
+   "social",
+   "community_detection",
+   "complex"
+  ]
+ },
+ {
+  "topic": 33,
+  "name": "Optimization",
+  "field": 2,
+  "field_name": "Machine Learning & Statistics",
+  "papers": 247,
+  "words": [
+   "optimization",
+   "algorithms",
+   "algorithm",
+   "linear",
+   "ant",
+   "programming",
+   "reinforcement",
+   "reinforcement learning",
+   "search",
+   "planning"
+  ],
+  "tags": [
+   "optimization",
+   "algorithm",
+   "metaheuristic",
+   "numerical",
+   "book",
+   "optimisation",
+   "evolutionary_computation",
+   "genetic_algorithm"
+  ]
+ },
+ {
+  "topic": 34,
+  "name": "Phylogenetics",
+  "field": 4,
+  "field_name": "Genomes & Evolution",
+  "papers": 236,
+  "words": [
+   "phylogenetic",
+   "tree",
+   "trees",
+   "species",
+   "sequences",
+   "evolutionary",
+   "phylogeny",
+   "sequence",
+   "alignment",
+   "phylogenies"
+  ],
+  "tags": [
+   "phylogenetics",
+   "phylogeny",
+   "evolution",
+   "phylogenomics",
+   "methods",
+   "alignment",
+   "tree",
+   "ortholog"
+  ]
+ },
+ {
+  "topic": 35,
+  "name": "Human Genetics & GWAS",
+  "field": 8,
+  "field_name": "Gene Regulation & Disease",
+  "papers": 367,
+  "words": [
+   "genetic",
+   "association",
+   "variants",
+   "snps",
+   "variation",
+   "human",
+   "disease",
+   "genome-wide",
+   "genome",
+   "snp"
+  ],
+  "tags": [
+   "genetics",
+   "gwas",
+   "snp",
+   "humgen",
+   "association",
+   "human",
+   "snps",
+   "genomics"
+  ]
+ },
+ {
+  "topic": 36,
+  "name": "Reward & Decision Making",
+  "field": 5,
+  "field_name": "Neuroscience",
+  "papers": 275,
+  "words": [
+   "reward",
+   "cortex",
+   "dopamine",
+   "neurons",
+   "brain",
+   "learning",
+   "neural",
+   "prefrontal",
+   "memory",
+   "ganglia"
+  ],
+  "tags": [
+   "reward",
+   "neuroscience",
+   "dopamine",
+   "decision_making",
+   "reinforcement_learning",
+   "fmri",
+   "brain",
+   "decision"
+  ]
+ },
+ {
+  "topic": 37,
+  "name": "Brain Imaging",
+  "field": 5,
+  "field_name": "Neuroscience",
+  "papers": 247,
+  "words": [
+   "brain",
+   "fmri",
+   "functional",
+   "connectivity",
+   "imaging",
+   "activity",
+   "magnetic resonance",
+   "functional connectivity",
+   "mri",
+   "magnetic"
+  ],
+  "tags": [
+   "fmri",
+   "connectivity",
+   "brain",
+   "functional_connectivity",
+   "imaging",
+   "resting_state",
+   "neuroscience",
+   "neuroimaging"
+  ]
+ },
+ {
+  "topic": 38,
+  "name": "Statistics & Econometrics",
+  "field": 2,
+  "field_name": "Machine Learning & Statistics",
+  "papers": 244,
+  "words": [
+   "statistics",
+   "models",
+   "statistical",
+   "regression",
+   "linear",
+   "theory",
+   "series",
+   "nonlinear",
+   "estimation",
+   "multivariate"
+  ],
+  "tags": [
+   "statistics",
+   "econometrics",
+   "book",
+   "regression",
+   "finance",
+   "sem",
+   "time_series",
+   "textbook"
+  ]
+ },
+ {
+  "topic": 39,
+  "name": "Recommender Systems",
+  "field": 7,
+  "field_name": "Web, Search & Text",
+  "papers": 190,
+  "words": [
+   "recommender",
+   "recommender systems",
+   "user",
+   "filtering",
+   "collaborative",
+   "collaborative filtering",
+   "recommendation",
+   "recommendations",
+   "users",
+   "items"
+  ],
+  "tags": [
+   "recommender",
+   "recommendation",
+   "collaborative_filtering",
+   "recommender_systems",
+   "collaborative",
+   "filtering",
+   "recsys",
+   "cf"
+  ]
+ },
+ {
+  "topic": 40,
+  "name": "Epigenetics & Chromatin",
+  "field": 8,
+  "field_name": "Gene Regulation & Disease",
+  "papers": 284,
+  "words": [
+   "chromatin",
+   "transcription",
+   "histone",
+   "methylation",
+   "dna",
+   "genes",
+   "modifications",
+   "gene",
+   "promoters",
+   "nucleosome"
+  ],
+  "tags": [
+   "chromatin",
+   "epigenetics",
+   "transcription",
+   "histone",
+   "nucleosome",
+   "regulation",
+   "methylation",
+   "expression"
+  ]
+ },
+ {
+  "topic": 41,
+  "name": "Bacterial Genomics",
+  "field": 4,
+  "field_name": "Genomes & Evolution",
+  "papers": 178,
+  "words": [
+   "bacteria",
+   "coli",
+   "genes",
+   "bacterial",
+   "genome",
+   "transfer",
+   "evolution",
+   "escherichia",
+   "escherichia coli",
+   "gene"
+  ],
+  "tags": [
+   "bacteria",
+   "evolution",
+   "ecoli",
+   "hgt",
+   "horizontal_transfer",
+   "e_coli",
+   "horizontal_gene_transfer",
+   "genome"
+  ]
+ },
+ {
+  "topic": 42,
+  "name": "Semantic Web",
+  "field": 7,
+  "field_name": "Web, Search & Text",
+  "papers": 320,
+  "words": [
+   "semantic",
+   "web",
+   "semantic web",
+   "ontologies",
+   "ontology",
+   "rdf",
+   "services",
+   "knowledge",
+   "web services",
+   "owl"
+  ],
+  "tags": [
+   "ontology",
+   "semantic",
+   "semantic_web",
+   "ontologies",
+   "semanticweb",
+   "web",
+   "rdf",
+   "owl"
+  ]
+ },
+ {
+  "topic": 43,
+  "name": "Sequence Alignment",
+  "field": 4,
+  "field_name": "Genomes & Evolution",
+  "papers": 324,
+  "words": [
+   "alignment",
+   "sequence",
+   "sequences",
+   "protein",
+   "alignments",
+   "structure",
+   "structural",
+   "rna",
+   "structures",
+   "prediction"
+  ],
+  "tags": [
+   "structure",
+   "alignment",
+   "protein",
+   "bioinformatics",
+   "protein_structure",
+   "prediction",
+   "sequence",
+   "algorithm"
+  ]
+ },
+ {
+  "topic": 44,
+  "name": "Parallel Computing & Hardware",
+  "field": 0,
+  "field_name": "Software & Computer Systems",
+  "papers": 287,
+  "words": [
+   "computing",
+   "performance",
+   "systems",
+   "hardware",
+   "distributed",
+   "parallel",
+   "virtual",
+   "operating",
+   "memory",
+   "grid"
+  ],
+  "tags": [
+   "virtualization",
+   "concurrency",
+   "distributed",
+   "parallel",
+   "computing",
+   "os",
+   "cloud_computing",
+   "cloud"
+  ]
+ },
+ {
+  "topic": 45,
+  "name": "Yeast Genetics",
+  "field": 8,
+  "field_name": "Gene Regulation & Disease",
+  "papers": 203,
+  "words": [
+   "yeast",
+   "genes",
+   "gene",
+   "cerevisiae",
+   "expression",
+   "saccharomyces",
+   "saccharomyces cerevisiae",
+   "regulatory",
+   "genetic",
+   "transcription"
+  ],
+  "tags": [
+   "yeast",
+   "fungi",
+   "evolution",
+   "expression",
+   "yeast_gene_dup",
+   "gene_expression",
+   "transcription",
+   "genetic_interactions"
+  ]
+ },
+ {
+  "topic": 46,
+  "name": "Gene Expression & Microarrays",
+  "field": 8,
+  "field_name": "Gene Regulation & Disease",
+  "papers": 330,
+  "words": [
+   "microarray",
+   "expression",
+   "gene",
+   "gene expression",
+   "genes",
+   "cancer",
+   "sets",
+   "biological",
+   "microarrays",
+   "experiments"
+  ],
+  "tags": [
+   "microarray",
+   "gene_expression",
+   "expression",
+   "ma",
+   "statistics",
+   "gene",
+   "analysis",
+   "meta_analysis"
+  ]
+ },
+ {
+  "topic": 47,
+  "name": "Complex Systems & Agents",
+  "field": 6,
+  "field_name": "Networks & Complex Systems",
+  "papers": 228,
+  "words": [
+   "systems",
+   "artificial",
+   "agents",
+   "complex",
+   "intelligence",
+   "complexity",
+   "complex systems",
+   "swarm",
+   "agent",
+   "self-organization"
+  ],
+  "tags": [
+   "complexity",
+   "agents",
+   "complex_systems",
+   "self_organization",
+   "emergence",
+   "abm",
+   "agent_based",
+   "self_organisation"
+  ]
+ },
+ {
+  "topic": 48,
+  "name": "Transcription Factor Binding",
+  "field": 8,
+  "field_name": "Gene Regulation & Disease",
+  "papers": 240,
+  "words": [
+   "binding",
+   "motifs",
+   "transcription",
+   "motif",
+   "regulatory",
+   "binding sites",
+   "sites",
+   "transcription factor",
+   "factor",
+   "factor binding"
+  ],
+  "tags": [
+   "motif",
+   "tfbs",
+   "transcription",
+   "motif_discovery",
+   "transcription_factor",
+   "tf",
+   "regulation",
+   "prediction"
+  ]
+ },
+ {
+  "topic": 49,
+  "name": "Language & Linguistics",
+  "field": 1,
+  "field_name": "Social Science, Education & HCI",
+  "papers": 200,
+  "words": [
+   "language",
+   "speech",
+   "word",
+   "words",
+   "lexical",
+   "linguistic",
+   "processing",
+   "syntactic",
+   "grammar",
+   "acquisition"
+  ],
+  "tags": [
+   "language",
+   "linguistics",
+   "speech",
+   "language_acquisition",
+   "language_evolution",
+   "psycholinguistics",
+   "syntax",
+   "phonology"
+  ]
+ },
+ {
+  "topic": 50,
+  "name": "Protein Interactions",
+  "field": 3,
+  "field_name": "Systems Biology & Proteins",
+  "papers": 277,
+  "words": [
+   "protein",
+   "interactions",
+   "proteins",
+   "interaction",
+   "protein interaction",
+   "protein-protein",
+   "complexes",
+   "protein interactions",
+   "interacting",
+   "yeast"
+  ],
+  "tags": [
+   "ppi",
+   "interaction",
+   "protein",
+   "protein_protein_interactions",
+   "protein_protein",
+   "network",
+   "protein_interaction",
+   "interactome"
+  ]
+ },
+ {
+  "topic": 51,
+  "name": "Software Architecture",
+  "field": 0,
+  "field_name": "Software & Computer Systems",
+  "papers": 267,
+  "words": [
+   "software",
+   "design",
+   "architecture",
+   "software architecture",
+   "uml",
+   "requirements",
+   "architectural",
+   "systems",
+   "engineering",
+   "object-oriented"
+  ],
+  "tags": [
+   "software_architecture",
+   "architecture",
+   "software_engineering",
+   "design",
+   "software",
+   "swarch",
+   "uml",
+   "adl"
+  ]
+ },
+ {
+  "topic": 52,
+  "name": "Ecology & Biodiversity",
+  "field": 11,
+  "field_name": "Ecology & Climate",
+  "papers": 237,
+  "words": [
+   "species",
+   "habitat",
+   "biodiversity",
+   "ecological",
+   "spatial",
+   "las",
+   "conservation",
+   "para",
+   "plant",
+   "ecology"
+  ],
+  "tags": [
+   "ecology",
+   "biodiversity",
+   "distribution_modeling",
+   "diversity",
+   "site_selection",
+   "distribution_models",
+   "species",
+   "biogeography"
+  ]
+ },
+ {
+  "topic": 53,
+  "name": "Clinical Trials & Health",
+  "field": 1,
+  "field_name": "Social Science, Education & HCI",
+  "papers": 176,
+  "words": [
+   "patients",
+   "health",
+   "care",
+   "clinical",
+   "therapy",
+   "trials",
+   "diabetes",
+   "patient",
+   "systematic",
+   "systematic reviews"
+  ],
+  "tags": [
+   "rct",
+   "statistics",
+   "trials",
+   "health",
+   "ebm",
+   "clinical",
+   "systematic_review",
+   "medicine"
+  ]
+ },
+ {
+  "topic": 54,
+  "name": "Technology, Media & Culture",
+  "field": 1,
+  "field_name": "Social Science, Education & HCI",
+  "papers": 284,
+  "words": [
+   "technology",
+   "digital",
+   "media",
+   "internet",
+   "world",
+   "social",
+   "culture",
+   "cultural",
+   "society",
+   "library"
+  ],
+  "tags": [
+   "internet",
+   "technology",
+   "culture",
+   "digital",
+   "media",
+   "information",
+   "cybersociology",
+   "book"
+  ]
+ },
+ {
+  "topic": 55,
+  "name": "Machine Learning",
+  "field": 2,
+  "field_name": "Machine Learning & Statistics",
+  "papers": 325,
+  "words": [
+   "learning",
+   "classification",
+   "machine",
+   "machine learning",
+   "training",
+   "algorithms",
+   "algorithm",
+   "feature",
+   "classifiers",
+   "vector"
+  ],
+  "tags": [
+   "machine_learning",
+   "learning",
+   "svm",
+   "classification",
+   "machine",
+   "ml",
+   "kernel",
+   "vector"
+  ]
+ },
+ {
+  "topic": 56,
+  "name": "MicroRNA",
+  "field": 8,
+  "field_name": "Gene Regulation & Disease",
+  "papers": 388,
+  "words": [
+   "mirnas",
+   "mirna",
+   "mir-",
+   "rnas",
+   "target",
+   "micrornas",
+   "targets",
+   "rna",
+   "microrna",
+   "expression"
+  ],
+  "tags": [
+   "mirna",
+   "microrna",
+   "ncrna",
+   "mirs",
+   "rna",
+   "target",
+   "rnai",
+   "mirna_target"
+  ]
+ },
+ {
+  "topic": 57,
+  "name": "Social Tagging",
+  "field": 7,
+  "field_name": "Web, Search & Text",
+  "papers": 327,
+  "words": [
+   "tagging",
+   "tags",
+   "social",
+   "tag",
+   "web",
+   "users",
+   "content",
+   "wikipedia",
+   "collaborative",
+   "user"
+  ],
+  "tags": [
+   "tagging",
+   "folksonomy",
+   "tag",
+   "social",
+   "folksonomies",
+   "social_networks",
+   "tags",
+   "web"
+  ]
+ },
+ {
+  "topic": 58,
+  "name": "Bioinformatics Databases & Tools",
+  "field": 10,
+  "field_name": "Biological Databases & Ontologies",
+  "papers": 324,
+  "words": [
+   "database",
+   "pathway",
+   "annotation",
+   "bioinformatics",
+   "tools",
+   "databases",
+   "genome",
+   "biological",
+   "gene",
+   "pathways"
+  ],
+  "tags": [
+   "bioinformatics",
+   "software",
+   "database",
+   "tool",
+   "annotation",
+   "silico",
+   "pathway",
+   "genomics"
+  ]
+ },
+ {
+  "topic": 59,
+  "name": "Biomedical Text Mining",
+  "field": 7,
+  "field_name": "Web, Search & Text",
+  "papers": 220,
+  "words": [
+   "text",
+   "biomedical",
+   "literature",
+   "mining",
+   "medline",
+   "text mining",
+   "abstracts",
+   "extraction",
+   "pubmed",
+   "terms"
+  ],
+  "tags": [
+   "text_mining",
+   "mining",
+   "textmining",
+   "biomedical",
+   "text",
+   "nlp",
+   "bionlp",
+   "literature"
+  ]
+ }
+]
