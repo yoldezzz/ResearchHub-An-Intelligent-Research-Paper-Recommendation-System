@@ -4,7 +4,7 @@ Two kinds of reasons are kept apart, so that an explanation never overstates its
   model      evidence used by a component of the hybrid; ordered by its contribution to the score
   supporting true facts about the paper that the score does not use (topic, citation links)
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 
@@ -23,6 +23,7 @@ class Reason:
     text: str
     strength: float       # contribution to the score, 0 for supporting reasons
     papers: list[int]     # saved papers used as evidence
+    data: dict = field(default_factory=dict)   # the facts behind the sentence; the website words them for readers
 
 
 def _short(title, n=90):
@@ -40,7 +41,7 @@ def explain(engine: Engine, state: State, rec: Recommendation, supporting: bool 
     if n >= MIN_NEIGHBOURS and parts["user_knn"] > 0:
         out.append(Reason("similar_researchers", "model",
                           f"{n} of the {len(state.neighbours)} researchers most like you saved it.",
-                          parts["user_knn"], []))
+                          parts["user_knn"], [], {"count": n}))
 
     # Exact for matrix factorization: score = sum over saved papers of (their effect . this paper)
     effect = state.als_solver @ engine.als.item[p]
@@ -48,50 +49,51 @@ def explain(engine: Engine, state: State, rec: Recommendation, supporting: bool 
     if top and parts["als"] > 0:
         out.append(Reason("reading_pattern", "model",
                           f"Suggested because of {_quote(engine, top)} in your lists.",
-                          parts["als"], top))
+                          parts["als"], top, {"titles": [engine.titles[t] for t in top]}))
 
     together = np.asarray(engine.by_paper[h] @ engine.by_paper[[p]].T.astype(np.float32).toarray()).ravel()
     j = int(np.argmax(together / np.sqrt(np.maximum(engine.popularity[h], 1))))
     if together[j] >= MIN_TOGETHER and parts["item_knn"] > 0:
         out.append(Reason("saved_together", "model",
                           f"{int(together[j])} researchers saved it together with {_quote(engine, [h[j]])}.",
-                          parts["item_knn"], [int(h[j])]))
+                          parts["item_knn"], [int(h[j])], {"count": int(together[j]), "titles": [engine.titles[h[j]]]}))
 
     shared = state.profile.multiply(engine.features[p]).tocsr()
     terms = engine._readable(shared.indices[np.argsort(-shared.data)][:25], 4)
     if len(terms) >= MIN_TERMS and parts["tfidf"] > 0:
         closest = (engine.features[h] @ engine.features[p].T).toarray().ravel()
         out.append(Reason("shared_terms", "model", f"It shares key terms with your papers: {', '.join(terms)}.",
-                          parts["tfidf"], [int(h[closest.argmax()])]))
+                          parts["tfidf"], [int(h[closest.argmax()])], {"words": terms}))
 
     sim = engine.emb[h] @ engine.emb[p]
     if sim.max() >= MIN_SIMILARITY and parts["minilm"] > 0:
         out.append(Reason("close_meaning", "model",
                           f"Its abstract is close in meaning to {_quote(engine, [h[sim.argmax()]])}.",
-                          parts["minilm"], [int(h[sim.argmax()])]))
+                          parts["minilm"], [int(h[sim.argmax()])], {"titles": [engine.titles[h[sim.argmax()]]]}))
     if engine.topic[p] in state.topics:
-        out.append(Reason("chosen_topic", "model", f"You chose the topic {engine.topics[engine.topic[p]]['name']}.", PREFERENCE, []))
+        out.append(Reason("chosen_topic", "model", f"You chose the topic {engine.topics[engine.topic[p]]['name']}.", PREFERENCE, [],
+                          {"topic": engine.topics[engine.topic[p]]["name"]}))
     words = engine.shared_words(state.about, p) if state.about is not None else []
     if words:
         out.append(Reason("about_you", "model", f"It matches your keywords: {', '.join(words[:4])}.",
-                          parts["preferences"] - PREFERENCE * (engine.topic[p] in state.topics), []))
+                          parts["preferences"] - PREFERENCE * (engine.topic[p] in state.topics), [], {"words": words[:4]}))
     out.sort(key=lambda r: -r.strength)
 
     if supporting:
         same = int((engine.topic[h] == engine.topic[p]).sum())
         name = engine.topics[engine.topic[p]]["name"]
         if same:
-            out.append(Reason("topic", "supporting", f"Topic: {name}, like {same} of your {len(h)} papers.", 0, []))
+            out.append(Reason("topic", "supporting", f"Topic: {name}, like {same} of your {len(h)} papers.", 0, [], {"topic": name, "count": same}))
         elif (engine.field[h] == engine.field[p]).any():
             out.append(Reason("topic", "supporting",
-                              f"Topic: {name}, new for you, in a field you already read.", 0, []))
+                              f"Topic: {name}, new for you, in a field you already read.", 0, [], {"topic": name, "count": 0}))
         else:
-            out.append(Reason("topic", "supporting", f"Topic: {name}, a field you have not explored yet.", 0, []))
+            out.append(Reason("topic", "supporting", f"Topic: {name}, a field you have not explored yet.", 0, [], {"topic": name, "count": 0}))
         linked = np.intersect1d(engine.citations[p].indices, h)
         if len(linked):
             more = f" and {len(linked) - 1} more of your papers" if len(linked) > 1 else ""
             out.append(Reason("citation", "supporting",
-                              f"A citation links it to {_quote(engine, linked[:1])}{more}.", 0, linked.tolist()))
+                              f"A citation links it to {_quote(engine, linked[:1])}{more}.", 0, linked.tolist(), {"titles": [engine.titles[linked[0]]]}))
     return out
 
 

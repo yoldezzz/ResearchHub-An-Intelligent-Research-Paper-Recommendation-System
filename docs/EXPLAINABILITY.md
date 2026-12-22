@@ -23,6 +23,13 @@ Explanations use rules, not a language model, so they cannot invent facts.
 | Topic | Always | "Topic: Statistics & Econometrics, like 6 of your 13 papers." | Supporting fact |
 | Citation | A citation links it to a saved paper | "A citation links it to X." | Supporting fact |
 
+### Two wordings of the same facts
+
+The table gives the wording shown to the administrator. Readers see the same facts in everyday language (`frontend/src/Why.jsx`): one sentence
+("Because you liked X"), two short labels ("6 readers like you"), and the other reasons after a click on "Why this paper?".
+The sentence is the strongest reason. If two cards above already opened with the same one, the next strongest is used, so that the page
+does not repeat itself. Every reason shown remains true for that paper.
+
 Model reasons are ordered by their contribution to the score. Topic and citation are true facts that the score does **not**
 use, so they are shown separately as supporting information. The direction of a citation is unknown in the dataset.
 

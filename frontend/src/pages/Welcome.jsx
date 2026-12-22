@@ -7,8 +7,8 @@ import { look } from "../looks";
 import { useApp } from "../state";
 
 // Examples of the kinds of reasons the site gives
-const SAMPLES = [["Neuroscience", "Brain Imaging", "You chose the topic Brain Imaging."], ["Web, Search & Text", "Recommender Systems", "7 of the 50 researchers most like you saved it."],
-  ["Machine Learning & Statistics", "Machine Learning", "It shares key terms with your papers."]];
+const SAMPLES = [["Neuroscience", "Brain Imaging", "Because you follow Brain Imaging"], ["Web, Search & Text", "Recommender Systems", "7 readers with your taste saved it"],
+  ["Machine Learning & Statistics", "Machine Learning", "A good first read"]];
 const DEMO_FIELDS = { recsys: "Web, Search & Text", neuro: "Neuroscience", vision: "Machine Learning & Statistics", genetics: "Gene Regulation & Disease", social: "Social Science, Education & HCI" };
 
 export default function Welcome() {

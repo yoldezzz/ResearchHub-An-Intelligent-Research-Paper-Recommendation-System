@@ -21,7 +21,8 @@ VAGUE = ACADEMIC | {"model", "models", "books", "system", "systems", "applicatio
                     "document", "documents", "specification", "specifications", "description", "descriptions", "general",
                     "generalized", "missing", "techniques", "technique", "process", "processes", "information", "make",
                     "people", "way", "ways", "years", "good", "second", "understanding", "readers", "reader", "topics", "want",
-                    "increasing", "importance", "interesting", "current", "useful", "usefulness", "additional", "order", "produce", "help"}
+                    "increasing", "importance", "interesting", "current", "useful", "usefulness", "additional", "order", "produce", "help", "main", "approach",
+                    "approaches", "experimental", "results"}
 # Score added to a paper in a chosen topic, or to the best match of the declared text (scripts/evaluate_strategies.py preferences)
 PREFERENCE = 1.0
 # Score removed from a paper that is very close to one marked "Not for me" (scripts/evaluate_strategies.py dislikes)

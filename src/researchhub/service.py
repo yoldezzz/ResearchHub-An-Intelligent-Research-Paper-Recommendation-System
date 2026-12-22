@@ -39,7 +39,7 @@ class Recommender:
             r = self.e.detail(state, p)
             out.append({**self.paper(p), "score": round(r.score, 3),
                         "parts": {k: round(v, 3) for k, v in r.parts.items()},
-                        "reasons": [{"rule": q.rule, "kind": q.kind, "text": q.text, "papers": q.papers}
+                        "reasons": [{"rule": q.rule, "kind": q.kind, "text": q.text, "papers": q.papers, "data": q.data}
                                     for q in explain(self.e, state, r)]})
         return out
 
@@ -99,9 +99,9 @@ class Recommender:
         out = self._explained(state, ranked) if state else [{**self.paper(p), "reasons": []} for p in ranked]
         for row in out:
             words = e.shared_words(q, row["id"]) if match is not None else []
-            extra = [{"rule": "keywords", "kind": "model", "papers": [], "text": f"It matches your keywords: {', '.join(words[:4])}."}] if words else []
+            extra = [{"rule": "keywords", "kind": "model", "papers": [], "data": {"words": words[:4]}, "text": f"It matches your keywords: {', '.join(words[:4])}."}] if words else []
             if row["topic_id"] in topics:
-                extra.append({"rule": "chosen_topic", "kind": "model", "papers": [], "text": f"You chose the topic {row['topic']}."})
+                extra.append({"rule": "chosen_topic", "kind": "model", "papers": [], "data": {"topic": row["topic"]}, "text": f"You chose the topic {row['topic']}."})
             text_rules = [r for r in row["reasons"] if r["rule"] in ("shared_terms", "close_meaning") or r["kind"] == "supporting"]
             row["reasons"] = extra + text_rules
         return {"papers": out}
@@ -120,7 +120,7 @@ class Recommender:
         picks = sorted(picks, key=lambda c: -value[c[0]])[:k]
         rows = self._explained(s, [p for p, _ in picks]) if s else [{**self.paper(p), "reasons": []} for p, _ in picks]
         for row, (_, t) in zip(rows, picks):
-            row["reasons"].insert(0, {"rule": "trend", "kind": "model", "papers": [], "text":
+            row["reasons"].insert(0, {"rule": "trend", "kind": "model", "papers": [], "data": {"topic": t["name"]}, "text":
                 f"{t['name']} is attracting more and more readers."})
         return {"topics": rising, "papers": rows}
 
@@ -190,10 +190,13 @@ class Recommender:
         else:
             second = {}
         rows, reasons = [], {**popular, **second}
+        rule = "about_you" if match is not None else "overview" if role in BEGINNERS else "newest"
         order = [p for pair in zip_longest(second, popular) for p in pair if p is not None]
         for p in list(dict.fromkeys(order))[:k]:
             row = self.paper(p)
-            rows.append({**row, "reasons": [{"rule": "first_visit", "kind": "model", "papers": [], "text": reasons[p].format(**row)}]})
+            rows.append({**row, "reasons": [{"rule": rule if p in second else "popular", "kind": "model", "papers": [],
+                                             "data": {"topic": row["topic"], "count": row["saves"], "words": e.shared_words(query, p)[:4] if match is not None else []},
+                                             "text": reasons[p].format(**row)}]})
         return {"papers": rows}
 
     def most_connected(self, k=10, topic=None):

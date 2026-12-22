@@ -4,6 +4,7 @@ import { flushSync } from "react-dom";
 import { Link } from "react-router-dom";
 import { look, ROLES } from "./looks";
 import { useApp } from "./state";
+import Why, { openings } from "./Why";
 
 /** Lets the browser animate a change of the page, where it can. */
 export function smooth(change) {
@@ -58,15 +59,22 @@ export function PaperActions({ paper, words }) {
 }
 
 export function Meta({ paper }) {
+  const { profile } = useApp();
   return <p className="meta"><Link className="topic" to={`/explore?topic=${paper.topic_id}`}>{paper.topic}</Link>
     <span title="Researchers who saved it"><Users size={14} aria-hidden /> {paper.saves} saved it</span>
-    {paper.citation_links > 0 && <span title="Citation links inside this collection"><Network size={14} aria-hidden /> {paper.citation_links} {paper.citation_links === 1 ? "link" : "links"}</span>}</p>;
+    {profile.is_admin && paper.citation_links > 0 && <span title="Citation links inside this collection"><Network size={14} aria-hidden /> {paper.citation_links} {paper.citation_links === 1 ? "link" : "links"}</span>}</p>;
 }
 
-export function PaperCard({ paper, rank, max, onDismiss, children }) {
+/** The rules as the engine states them, for the administrator. */
+function Technical({ reasons }) {
   const [open, setOpen] = useState(false);
+  return <>{reasons.length > 0 && <ul className="reasons">{(open ? reasons : reasons.slice(0, 2)).map((r) => <li key={r.rule} className={r.kind}>{r.text}</li>)}</ul>}
+    {reasons.length > 2 && <button className="link" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Show fewer reasons" : `Show ${reasons.length - 2} more reason${reasons.length > 3 ? "s" : ""}`}</button>}</>;
+}
+
+export function PaperCard({ paper, first, rank, max, onDismiss, children }) {
+  const { profile } = useApp();
   const reasons = paper.reasons ?? [];
-  const shown = open ? reasons : reasons.slice(0, 2);
   return (
     <article className="paper" style={{ ...look(paper.field).style, viewTransitionName: `paper-${paper.id}` }}>
       <div className="paper-side"><FieldTile field={paper.field} size={20} />{rank && <span className="rank" aria-label={`Rank ${rank}`}>{rank}</span>}</div>
@@ -75,9 +83,7 @@ export function PaperCard({ paper, rank, max, onDismiss, children }) {
         <Meta paper={paper} />
         {paper.snippet && <p className="snippet">{paper.snippet}…</p>}
         {max > 0 && paper.parts && <Evidence parts={paper.parts} max={max} />}
-        {reasons.length > 0 && <ul className="reasons">{shown.map((r) => <li key={r.rule} className={r.kind}>{r.text}</li>)}</ul>}
-        {reasons.length > 2 && <button className="link" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? "Show fewer reasons" : `Show ${reasons.length - 2} more reason${reasons.length > 3 ? "s" : ""}`}</button>}
+        {profile.is_admin ? <Technical reasons={reasons} /> : <Why reasons={reasons} first={first} />}
         {children}
       </div>
       <div className="paper-actions"><PaperActions paper={paper} />
@@ -90,9 +96,10 @@ export function PaperList({ papers, ranked, dismissable = true, cards }) {
   const [gone, setGone] = useState([]);
   const max = Math.max(0, ...papers.filter((p) => p.parts).map((p) => { const s = split(p.parts); return Math.max(0, s.people) + Math.max(0, s.text); }));
   const left = papers.filter((p) => !gone.includes(p.id));
+  const first = openings(papers);
   if (!left.length) return <div className="notice"><p>No papers left in this list. Reload the page for new suggestions, or show more topics.</p></div>;
   return <div className={`papers ${cards ? "cards" : ""}`}>{left.map((p) => (
-    <PaperCard key={p.id} paper={p} rank={ranked && papers.indexOf(p) + 1} max={max} onDismiss={dismissable && (() => {
+    <PaperCard key={p.id} paper={p} first={first[papers.indexOf(p)]} rank={ranked && papers.indexOf(p) + 1} max={max} onDismiss={dismissable && (() => {
       smooth(() => setGone((g) => [...g, p.id]));
       dismiss(p, () => setGone((g) => g.filter((id) => id !== p.id)));
     })} />))}</div>;
