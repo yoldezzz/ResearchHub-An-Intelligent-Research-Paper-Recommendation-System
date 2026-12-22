@@ -80,3 +80,17 @@ def test_filters_and_new_users(service):
     assert top["topic"] == "Recommender Systems"
     with pytest.raises(ValueError):
         service.by_interest()
+
+
+@real
+def test_trending_separates_own_subjects_from_the_rest(service):
+    ml = [int(p) for p in np.flatnonzero(service.e.topic == 39)[:3]]
+    rising = {t["topic"] for t in service.trends["rising"]}
+    found = service.trending(ml, 12, topics=[5])
+    yours = {p["topic_id"] for p in found["papers"] if p["yours"]}
+    others = {p["topic_id"] for p in found["papers"] if not p["yours"]}
+    assert yours == {5, 39} and others <= rising and others and not others & yours
+    followed = next(iter(rising))
+    found = service.trending(ml, 12, topics=[followed], hide_topics=[39])
+    assert {p["topic_id"] for p in found["papers"] if p["yours"]} == {followed}
+    assert followed not in {t["topic"] for t in found["topics"]}

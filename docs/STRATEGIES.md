@@ -126,7 +126,13 @@ Part of these changes may come from new communities joining the site rather than
 Exponential smoothing is best overall; for fast-changing topics the last value is best. More complex trend models do not help on
 such short, noisy series. The best method was picked on these same slices, so its advantage may be slightly overstated.
 
-**Recommendation:** the newest papers of rising topics, ordered by the researcher's own hybrid score.
+**Recommendation:** two separate lists, both ordered by number of readers among the newest papers (at most two per topic).
+
+1. *In your subjects*: followed topics and the five most-read ones, whether or not they grow.
+2. *Growing in other subjects*: the rising topics the researcher does not read, fastest first, without personalisation.
+
+All seven rising topics are in biology, so a single list showed only biology to a computer scientist without saying why. This choice
+is a design decision; its effect on readers was not measured.
 
 ## 4.1 Interest-based
 

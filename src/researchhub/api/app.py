@@ -336,9 +336,9 @@ def create_app(db: Database | None = None, service=None, site=None) -> FastAPI:
             raise HTTPException(409, "Save a paper, or add topics or keywords found in the papers, to get interest-based results.")
 
     @app.get("/api/recommendations/trending", tags=["recommendations"])
-    def trending(user: User, db: DB, service: Service, k: Size = 10):
+    def trending(user: User, db: DB, service: Service, k: Size = 12):
         ctx = context(db, user)
-        found = service.trending(ctx["history"], k, 3, user["dataset_row"], ctx["dismissed"], ctx["hidden"])
+        found = service.trending(ctx["history"], k, user["dataset_row"], ctx["dismissed"], ctx["hidden"], ctx["topics"])
         return {"topics": [{"topic": t["topic"], "name": t["name"]} for t in found["topics"]], "papers": simple(found["papers"])}
 
     @app.get("/api/recommendations/discover", tags=["recommendations"])

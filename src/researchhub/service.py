@@ -11,6 +11,7 @@ from .explain import explain, explain_order
 
 DIVERSITY = 0.6        # chosen on validation: scripts/evaluate_strategies.py diversity
 FOLLOWED_PLACES = 2    # places kept for followed topics, so that following a new topic is always visible
+MAIN_SUBJECTS = 5       # most-read subjects shown on the Trending page, besides the followed ones
 BEGINNERS = ("student", "curious")
 OVERVIEW = re.compile(r"\b(introduction|introductory|tutorial|survey|review|overview|primer|guide|handbook|beginner)", re.I)
 RECENT_SLICES = 4      # out of 40: the newest tenth of the papers
@@ -106,23 +107,36 @@ class Recommender:
             row["reasons"] = extra + text_rules
         return {"papers": out}
 
-    def trending(self, history=(), k=10, per_topic=3, exclude_user=None, dismissed=(), hide_topics=()):
-        """4.2: newest papers of the topics that are growing significantly."""
-        rising = self.trends["rising"]
-        s = self.e.prepare(history, exclude_user, dismissed) if len(history) else None
-        value = s.total if s else self.e.popularity.astype(float)
-        blocked = (s.blocked if s else np.zeros(len(value), bool)) | np.isin(self.e.topic, list(hide_topics))
+    def trending(self, history=(), k=10, exclude_user=None, dismissed=(), hide_topics=(), topics=()):
+        """4.2: recent papers that readers save most, first in the person's own subjects, then in the
+        subjects that are growing significantly, however far they are from the person's taste."""
+        e, hidden = self.e, set(hide_topics)
+        s = e.prepare(history, exclude_user, dismissed) if len(history) else None
+        blocked = s.blocked.copy() if s else np.zeros(len(e.popularity), bool)
         blocked[np.asarray(dismissed, dtype=int)] = True
-        picks = []
-        for t in rising:
-            pool = np.flatnonzero(self.recent & (self.e.topic == t["topic"]) & ~blocked)
-            picks += [(int(p), t) for p in pool[np.argsort(-value[pool], kind="stable")][:per_topic]]
-        picks = sorted(picks, key=lambda c: -value[c[0]])[:k]
-        rows = self._explained(s, [p for p, _ in picks]) if s else [{**self.paper(p), "reasons": []} for p, _ in picks]
-        for row, (_, t) in zip(rows, picks):
-            row["reasons"].insert(0, {"rule": "trend", "kind": "model", "papers": [], "data": {"topic": t["name"]}, "text":
-                f"{t['name']} is attracting more and more readers."})
-        return {"topics": rising, "papers": rows}
+        read = np.bincount(e.topic[np.asarray(history, dtype=int)], minlength=len(e.topics))
+        main = [int(t) for t in np.argsort(-read, kind="stable")[:MAIN_SUBJECTS] if read[t]]
+        mine = [t for t in dict.fromkeys([*topics, *main]) if t not in hidden]
+        rising = {t["topic"]: t for t in self.trends["rising"] if t["topic"] not in hidden}
+        elsewhere = [t for t in rising if t not in mine and not read[t]]
+
+        def newest(t, n):
+            pool = np.flatnonzero(self.recent & (e.topic == t) & ~blocked)
+            return [int(p) for p in pool[np.argsort(-e.popularity[pool], kind="stable")][:n]]
+
+        yours = sorted((p for t in mine for p in newest(t, 2)), key=lambda p: -e.popularity[p])[:k // 2]
+        # one paper per growing subject, fastest first, then a second one
+        others = [p for group in zip_longest(*(newest(t, 2) for t in elsewhere)) for p in group if p is not None][:k - len(yours)]
+        rows = self._explained(s, yours) if s else [{**self.paper(p), "reasons": []} for p in yours]
+        rows += [{**self.paper(p), "reasons": []} for p in others]
+        for i, row in enumerate(rows):
+            name, row["yours"] = row["topic"], i < len(yours)
+            new = {"rule": "newest", "kind": "model", "papers": [], "data": {"topic": name, "count": row["saves"]},
+                   "text": f"Recently added in {name}, and already saved by {row['saves']} researchers."}
+            grows = [{"rule": "trend", "kind": "model", "papers": [], "data": {"topic": name},
+                      "text": f"{name} is attracting more and more readers."}] if row["topic_id"] in rising else []
+            row["reasons"] = [*grows, new, *row["reasons"]]
+        return {"topics": [rising[t] for t in elsewhere], "papers": rows}
 
     def discover(self, history, n_topics=3, per_topic=3, exclude_user=None, dismissed=(), hide_topics=()):
         """4.3: topics the researcher does not read yet, and the best entry papers."""

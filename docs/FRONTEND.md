@@ -30,7 +30,7 @@ python scripts/create_admin.py
 | First visit window | Four steps: occupation (optional), fields, subjects (required, with example papers), then sort a few papers by dragging cards | Cold start, interests |
 | For you | Top 10 with reasons, one-click subject filters, more variety, save, like, watchlist, not interested, quick sorting with cards, update after new likes | Hybrid recommendations, explanations, diversity |
 | Discover | Topics the reader does not read yet, with papers | Topic discovery |
-| Trending | Growing topics and recent papers about them | Trends |
+| Trending | Recent papers readers save most in the person's subjects, then growing topics elsewhere | Trends |
 | Explore | Search by words or tag; filter by field and topic; sort by match, saves, citation links or newest | Search, browse, filter, most cited |
 | Paper | Abstract, tags, papers close in meaning, citation links | Browse |
 | Library | Saved, liked and watchlist papers | Library |
