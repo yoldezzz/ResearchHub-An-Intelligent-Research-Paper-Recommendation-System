@@ -1,0 +1,24 @@
+{
+  "users": 800,
+  "engine_ndcg@10": 0.2838,
+  "evaluated_hybrid_ndcg@10_same_users": 0.2837,
+  "with_at_least_1_model_reason": 0.9991,
+  "with_at_least_2_model_reasons": 0.9965,
+  "mean_model_reasons": 4.45,
+  "rule_frequency": {
+    "topic": 1.0,
+    "shared_terms": 0.992,
+    "similar_researchers": 0.968,
+    "saved_together": 0.957,
+    "reading_pattern": 0.944,
+    "close_meaning": 0.584,
+    "citation": 0.386
+  },
+  "fidelity": {
+    "cases": 250,
+    "mean_drop_named_papers": 2.025,
+    "mean_drop_random_papers": -0.26,
+    "named_drop_is_larger": 1.0,
+    "wilcoxon_p": 4.627212392093009e-43
+  }
+}

@@ -19,6 +19,7 @@ python scripts/evaluate_system.py quality   # then: speed, scale (one at a time)
 python scripts/report_step4.py              # tables and figures
 python scripts/compare_topics.py kmeans && python scripts/compare_topics.py bertopic
 python scripts/build_topics.py && python scripts/classify_tags.py && python scripts/topic_map.py
+python scripts/evaluate_explanations.py
 python -m pytest -q
 ```
 
@@ -40,7 +41,8 @@ NDCG@10 on held-out bookmarks: **adaptive hybrid 0.279**, matrix factorization 0
 TF-IDF with tags 0.157, MiniLM 0.123, TF-IDF 0.118, SPECTER 0.112, popularity 0.012.
 Details: [core models](docs/MODELS.md), [embeddings and deep learning](docs/DEEP_MODELS.md),
 [hybrid and full comparison](docs/HYBRID.md),
-[topics and classification](docs/TOPICS.md).
+[topics and classification](docs/TOPICS.md),
+[explanations](docs/EXPLAINABILITY.md).
 
 ## Dataset citation
 
