@@ -1,0 +1,74 @@
+[
+  {
+    "model": "specter",
+    "params": {
+      "interests": 1,
+      "center": false
+    },
+    "val_ndcg@10": 0.04734,
+    "seconds": 4.1
+  },
+  {
+    "model": "specter",
+    "params": {
+      "interests": 3,
+      "center": false
+    },
+    "val_ndcg@10": 0.05952,
+    "seconds": 191.9
+  },
+  {
+    "model": "specter",
+    "params": {
+      "interests": 5,
+      "center": false
+    },
+    "val_ndcg@10": 0.05894,
+    "seconds": 183.6
+  },
+  {
+    "model": "specter",
+    "params": {
+      "interests": 10,
+      "center": false
+    },
+    "val_ndcg@10": 0.05468,
+    "seconds": 230.5
+  },
+  {
+    "model": "specter",
+    "params": {
+      "interests": 1,
+      "center": true
+    },
+    "val_ndcg@10": 0.06936,
+    "seconds": 4.5
+  },
+  {
+    "model": "specter",
+    "params": {
+      "interests": 3,
+      "center": true
+    },
+    "val_ndcg@10": 0.07318,
+    "seconds": 184.0
+  },
+  {
+    "model": "specter",
+    "params": {
+      "interests": 5,
+      "center": true
+    },
+    "val_ndcg@10": 0.07504,
+    "seconds": 119.7
+  },
+  {
+    "model": "specter",
+    "params": {
+      "interests": 10,
+      "center": true
+    },
+    "val_ndcg@10": 0.07405,
+    "seconds": 108.6
+  }
+]

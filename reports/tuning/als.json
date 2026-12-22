@@ -1,0 +1,387 @@
+[
+  {
+    "model": "als",
+    "params": {
+      "factors": 64,
+      "iterations": 5,
+      "unobserved": 0.01,
+      "reg": 0.003
+    },
+    "val_ndcg@10": 0.09866,
+    "seconds": 22.9
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 64,
+      "iterations": 5,
+      "unobserved": 0.01,
+      "reg": 0.01
+    },
+    "val_ndcg@10": 0.09918,
+    "seconds": 22.9
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 64,
+      "iterations": 5,
+      "unobserved": 0.01,
+      "reg": 0.03
+    },
+    "val_ndcg@10": 0.09005,
+    "seconds": 25.9
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 64,
+      "iterations": 5,
+      "unobserved": 0.03,
+      "reg": 0.003
+    },
+    "val_ndcg@10": 0.09316,
+    "seconds": 26.1
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 64,
+      "iterations": 5,
+      "unobserved": 0.03,
+      "reg": 0.01
+    },
+    "val_ndcg@10": 0.08863,
+    "seconds": 36.8
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 64,
+      "iterations": 5,
+      "unobserved": 0.03,
+      "reg": 0.03
+    },
+    "val_ndcg@10": 0.04042,
+    "seconds": 65.1
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 64,
+      "iterations": 5,
+      "unobserved": 0.1,
+      "reg": 0.003
+    },
+    "val_ndcg@10": 0.07941,
+    "seconds": 59.7
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 64,
+      "iterations": 5,
+      "unobserved": 0.1,
+      "reg": 0.01
+    },
+    "val_ndcg@10": 0.04348,
+    "seconds": 54.1
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 64,
+      "iterations": 5,
+      "unobserved": 0.1,
+      "reg": 0.03
+    },
+    "val_ndcg@10": 0.01159,
+    "seconds": 44.5
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 64,
+      "iterations": 5,
+      "unobserved": 0.3,
+      "reg": 0.003
+    },
+    "val_ndcg@10": 0.05393,
+    "seconds": 36.5
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 64,
+      "iterations": 5,
+      "unobserved": 0.3,
+      "reg": 0.01
+    },
+    "val_ndcg@10": 0.01178,
+    "seconds": 45.3
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 64,
+      "iterations": 5,
+      "unobserved": 0.3,
+      "reg": 0.03
+    },
+    "val_ndcg@10": 0.011,
+    "seconds": 43.5
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 64,
+      "iterations": 10,
+      "unobserved": 0.01,
+      "reg": 0.01
+    },
+    "val_ndcg@10": 0.09884,
+    "seconds": 39.8
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 128,
+      "iterations": 10,
+      "unobserved": 0.01,
+      "reg": 0.01
+    },
+    "val_ndcg@10": 0.12381,
+    "seconds": 82.9
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 64,
+      "iterations": 5,
+      "unobserved": 0.001,
+      "reg": 0.003
+    },
+    "val_ndcg@10": 0.08745,
+    "seconds": 8.8
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 64,
+      "iterations": 5,
+      "unobserved": 0.001,
+      "reg": 0.01
+    },
+    "val_ndcg@10": 0.10198,
+    "seconds": 7.8
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 64,
+      "iterations": 5,
+      "unobserved": 0.001,
+      "reg": 0.03
+    },
+    "val_ndcg@10": 0.10877,
+    "seconds": 12.8
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 64,
+      "iterations": 5,
+      "unobserved": 0.003,
+      "reg": 0.003
+    },
+    "val_ndcg@10": 0.09928,
+    "seconds": 13.0
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 64,
+      "iterations": 5,
+      "unobserved": 0.003,
+      "reg": 0.01
+    },
+    "val_ndcg@10": 0.10322,
+    "seconds": 12.6
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 64,
+      "iterations": 5,
+      "unobserved": 0.003,
+      "reg": 0.03
+    },
+    "val_ndcg@10": 0.10569,
+    "seconds": 12.4
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 64,
+      "iterations": 10,
+      "unobserved": 0.001,
+      "reg": 0.03
+    },
+    "val_ndcg@10": 0.10592,
+    "seconds": 20.8
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 128,
+      "iterations": 10,
+      "unobserved": 0.001,
+      "reg": 0.03
+    },
+    "val_ndcg@10": 0.12084,
+    "seconds": 62.2
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 200,
+      "iterations": 10,
+      "unobserved": 0.001,
+      "reg": 0.03
+    },
+    "val_ndcg@10": 0.12577,
+    "seconds": 124.2
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 300,
+      "iterations": 10,
+      "unobserved": 0.001,
+      "reg": 0.03
+    },
+    "val_ndcg@10": 0.12877,
+    "seconds": 303.8
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 200,
+      "iterations": 10,
+      "unobserved": 0.01,
+      "reg": 0.003
+    },
+    "val_ndcg@10": 0.14099,
+    "seconds": 25.2
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 200,
+      "iterations": 10,
+      "unobserved": 0.01,
+      "reg": 0.01
+    },
+    "val_ndcg@10": 0.13565,
+    "seconds": 24.4
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 200,
+      "iterations": 10,
+      "unobserved": 0.01,
+      "reg": 0.03
+    },
+    "val_ndcg@10": 0.10428,
+    "seconds": 25.4
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 200,
+      "iterations": 10,
+      "unobserved": 0.003,
+      "reg": 0.01
+    },
+    "val_ndcg@10": 0.1398,
+    "seconds": 24.5
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 200,
+      "iterations": 10,
+      "unobserved": 0.003,
+      "reg": 0.03
+    },
+    "val_ndcg@10": 0.12784,
+    "seconds": 24.5
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 200,
+      "iterations": 10,
+      "unobserved": 0.003,
+      "reg": 0.003
+    },
+    "val_ndcg@10": 0.14335,
+    "seconds": 23.6
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 200,
+      "iterations": 10,
+      "unobserved": 0.01,
+      "reg": 0.001
+    },
+    "val_ndcg@10": 0.14253,
+    "seconds": 10.7
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 200,
+      "iterations": 10,
+      "unobserved": 0.03,
+      "reg": 0.003
+    },
+    "val_ndcg@10": 0.13313,
+    "seconds": 10.0
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 400,
+      "iterations": 10,
+      "unobserved": 0.01,
+      "reg": 0.003
+    },
+    "val_ndcg@10": 0.1517,
+    "seconds": 19.0
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 400,
+      "iterations": 10,
+      "unobserved": 0.003,
+      "reg": 0.01
+    },
+    "val_ndcg@10": 0.14817,
+    "seconds": 20.3
+  },
+  {
+    "model": "als",
+    "params": {
+      "factors": 400,
+      "iterations": 10,
+      "unobserved": 0.03,
+      "reg": 0.003
+    },
+    "val_ndcg@10": 0.14985,
+    "seconds": 45.1
+  }
+]

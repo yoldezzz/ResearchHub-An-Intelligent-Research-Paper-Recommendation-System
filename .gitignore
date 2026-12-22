@@ -1,0 +1,9 @@
+__pycache__/
+.pytest_cache/
+.venv/
+node_modules/
+.env
+data/raw/
+data/processed/
+models/
+logs/

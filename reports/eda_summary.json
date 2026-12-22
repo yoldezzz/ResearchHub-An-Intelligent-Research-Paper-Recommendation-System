@@ -1,0 +1,66 @@
+{
+  "users": 5551,
+  "papers": 16980,
+  "bookmarks": 204986,
+  "sparsity": 0.99783,
+  "bookmarks_per_user": {
+    "min": 10.0,
+    "median": 22.0,
+    "mean": 36.927760763826335,
+    "max": 403.0
+  },
+  "bookmarks_per_paper": {
+    "min": 1.0,
+    "median": 9.0,
+    "mean": 12.072202591283864,
+    "max": 321.0
+  },
+  "papers_with_under_5_bookmarks": 1541,
+  "top20pct_papers_share_of_bookmarks": 0.4534,
+  "papers_without_citation_link": 5299,
+  "citation_edges": 44661,
+  "median_abstract_words": 154.0,
+  "abstracts_over_350_words": 550,
+  "most_bookmarked": [
+    {
+      "title": "The Structure of Collaborative Tagging Systems",
+      "bookmarks": 321
+    },
+    {
+      "title": "How To Choose a Good Scientific Problem",
+      "bookmarks": 273
+    },
+    {
+      "title": "The structure and function of complex networks",
+      "bookmarks": 212
+    },
+    {
+      "title": "Collective dynamics of 'small-world' networks.",
+      "bookmarks": 199
+    },
+    {
+      "title": "Emergence of scaling in random networks",
+      "bookmarks": 193
+    },
+    {
+      "title": "Defrosting the digital library: bibliographic tools for the next generation web.",
+      "bookmarks": 179
+    },
+    {
+      "title": "Usage patterns of collaborative tagging systems",
+      "bookmarks": 179
+    },
+    {
+      "title": "Why Most Published Research Findings Are False",
+      "bookmarks": 161
+    },
+    {
+      "title": "The anatomy of a large-scale hypertextual Web search engine",
+      "bookmarks": 159
+    },
+    {
+      "title": "The PageRank Citation Ranking: Bringing Order to the Web",
+      "bookmarks": 158
+    }
+  ]
+}

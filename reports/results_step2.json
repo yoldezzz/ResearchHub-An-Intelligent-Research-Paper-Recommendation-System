@@ -1,0 +1,123 @@
+{
+  "k": 10,
+  "users": 5551,
+  "models": [
+    {
+      "model": "als",
+      "label": "Collaborative: matrix factorization",
+      "params": {
+        "factors": 400,
+        "iterations": 10,
+        "unobserved": 0.01,
+        "reg": 0.003
+      },
+      "precision": 0.1569,
+      "recall": 0.2514,
+      "ndcg": 0.261,
+      "map": 0.1806,
+      "mrr": 0.3847,
+      "ndcg_ci95": [
+        0.2538,
+        0.2693
+      ],
+      "coverage": 0.6966
+    },
+    {
+      "model": "user_knn",
+      "label": "Collaborative: user KNN",
+      "params": {
+        "k": 50,
+        "shrink": 0,
+        "idf": true
+      },
+      "precision": 0.1435,
+      "recall": 0.2279,
+      "ndcg": 0.2389,
+      "map": 0.1634,
+      "mrr": 0.3599,
+      "ndcg_ci95": [
+        0.2319,
+        0.2462
+      ],
+      "coverage": 0.5213
+    },
+    {
+      "model": "item_knn",
+      "label": "Collaborative: item KNN",
+      "params": {
+        "k": 800,
+        "shrink": 10,
+        "idf": true
+      },
+      "precision": 0.1382,
+      "recall": 0.2195,
+      "ndcg": 0.2305,
+      "map": 0.1609,
+      "mrr": 0.3407,
+      "ndcg_ci95": [
+        0.2229,
+        0.2382
+      ],
+      "coverage": 0.7246
+    },
+    {
+      "model": "content_tags",
+      "label": "Content: TF-IDF + tags",
+      "params": {
+        "ngrams": 2,
+        "tag_weight": 1.0
+      },
+      "precision": 0.0915,
+      "recall": 0.1597,
+      "ndcg": 0.1567,
+      "map": 0.0901,
+      "mrr": 0.2659,
+      "ndcg_ci95": [
+        0.151,
+        0.1622
+      ],
+      "coverage": 0.5644
+    },
+    {
+      "model": "content",
+      "label": "Content: TF-IDF",
+      "params": {
+        "ngrams": 2,
+        "tag_weight": 0.0
+      },
+      "precision": 0.0699,
+      "recall": 0.1291,
+      "ndcg": 0.1185,
+      "map": 0.0637,
+      "mrr": 0.2034,
+      "ndcg_ci95": [
+        0.1139,
+        0.1229
+      ],
+      "coverage": 0.5754
+    },
+    {
+      "model": "popularity",
+      "label": "Popularity (baseline)",
+      "params": {},
+      "precision": 0.0078,
+      "recall": 0.0124,
+      "ndcg": 0.0122,
+      "map": 0.0053,
+      "mrr": 0.0273,
+      "ndcg_ci95": [
+        0.0108,
+        0.0138
+      ],
+      "coverage": 0.0011
+    }
+  ],
+  "best_minus_second_ndcg_ci95": {
+    "best": "als",
+    "second": "user_knn",
+    "ci95": [
+      0.0187,
+      0.0261
+    ]
+  }
+}
