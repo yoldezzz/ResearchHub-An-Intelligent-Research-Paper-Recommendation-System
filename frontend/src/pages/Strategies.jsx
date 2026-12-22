@@ -23,7 +23,7 @@ export default function Strategies() {
       <Part code="4.4" title="Cold start" question="How can the system recommend papers to a new researcher?" where="the window after sign-up, then For you.">
         <p>NDCG@10 for {d.cold_start.new_researchers} researchers kept out of training. This is why sign-up asks for subjects, then for a few likes.</p>
         <Bars rows={["popular papers", "picks 3 topics", "saves 1 paper", "saves 3 papers", "saves 5 papers", "full history"].map((k) => ({ label: upper(k), value: d.cold_start.results[k].ndcg }))} />
-        <p className="footnote">The occupation only changes the first list (introductions for beginners, newest papers for others). Its effect was not measured: the dataset has no occupations.</p></Part>
+        <p className="footnote">The occupation chooses some papers while fewer than 12 are saved (introductions for beginners, newest papers for others). Its effect was not measured: the dataset has no occupations.</p></Part>
       <Part code="4.5" title="Diversity" question="How can the system avoid ten papers on almost the same topic?" where="For you, More variety.">
         <p>Maximal Marginal Relevance (MMR) gives up a little accuracy for more topics in the list.</p>
         <div className="columns"><div><h3>Topics in ten papers</h3><Bars rows={[["Normal list", before.topics_in_list], ["More variety", after.topics_in_list]].map(([label, value]) => ({ label, value }))} format={(v) => v.toFixed(1)} /></div>

@@ -4,6 +4,8 @@ from scipy import sparse
 
 from researchhub import config, strategies as st
 
+real = pytest.mark.skipif(not (config.PROCESSED / "engine_eval.npz").exists(), reason="processed data missing")
+
 
 def test_mmr_keeps_order_without_diversity_and_avoids_duplicates_with_it():
     rel, v = np.array([1.0, 0.95, 0.5]), np.array([[1, 0], [1, 0], [0, 1.0]])
@@ -19,10 +21,28 @@ def test_popular_in_topics_alternates():
 def test_places_go_to_followed_topics_that_are_missing():
     topic = np.array([0, 0, 0, 1, 1, 2])
     best_first = np.array([0, 1, 2, 3, 4, 5])
-    ranked, extra = st.keep_places(best_first[:3], best_first, topic, [0, 1, 2])
-    assert ranked.tolist() == [0, 3, 5] and extra == [3, 5]                    # one paper for each missing topic
-    assert st.keep_places(best_first[:3], best_first, topic, [1])[0].tolist() == [0, 3, 4]
+    ranked, extra = st.keep_places(best_first[:3], best_first, topic, [0, 1, 2], places=3)
+    assert ranked.tolist() == [0, 5, 3] and extra == [5, 3]                    # one paper for each missing topic, the newest first
+    assert st.keep_places(best_first[:3], best_first, topic, [1], places=2)[0].tolist() == [0, 3, 4]
     assert st.keep_places(best_first[:3], best_first, topic, [0])[0].tolist() == [0, 1, 2]
+    assert st.keep_places(best_first[:3], best_first, topic, [0], first=[4])[0].tolist() == [0, 1, 4]
+
+
+@real
+def test_editing_the_profile_changes_the_list(service):
+    h, ids = service.e.x[1200].indices[:3], lambda rows: {p["id"] for p in rows["papers"]}
+    a, b = service.for_you(h, topics=[5, 7, 29]), service.for_you(h, topics=[17, 28, 55])
+    assert len(ids(b) - ids(a)) >= 4 and sum(p["topic_id"] in (17, 28, 55) for p in b["papers"]) >= 5
+    assert b["papers"][2]["topic_id"] in (17, 28, 55)                          # visible at the top, not only at the end
+    one, two = service.for_you(h, topics=[39]), service.for_you(h, topics=[39, 26])
+    assert sum(p["topic_id"] == 26 for p in two["papers"]) >= 3 and len(ids(two) - ids(one)) >= 3     # one added subject
+    roles = {r: service.for_you(h, topics=[5, 7, 29], role=r) for r in ("student", "professor")}
+    assert ids(roles["student"]) != ids(roles["professor"])
+    for r, rule in (("student", "overview"), ("professor", "newest")):
+        assert sum(p["reasons"][0]["rule"] == rule for p in roles[r]["papers"]) == 2
+    many = [1, 2, 3, 4, 5, 6, 7, 8]                                            # nothing saved: the last chosen topic is shown too
+    for role in ("", "student"):
+        assert {p["topic_id"] for p in service.cold_start(many, role=role)["papers"]} == set(many)
 
 
 def test_momentum_finds_real_growth_only():
@@ -42,9 +62,6 @@ def test_discovery_suggests_the_co_read_topic():
     d = st.TopicDiscovery(sparse.csr_matrix(x), np.array([0, 0, 1, 2, 3, 3]), np.eye(4), text_weight=0)
     s = d.score([0, 1])
     assert s.argmax() == 1 and s[0] == -np.inf
-
-
-real = pytest.mark.skipif(not (config.PROCESSED / "engine_eval.npz").exists(), reason="processed data missing")
 
 
 @pytest.fixture(scope="module")

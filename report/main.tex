@@ -283,7 +283,7 @@ Hybrid & Best accuracy; still works when one signal is weak & Slower, uses more 
 \end{enumerate}
 
 \textbf{Quality metrics at $K=10$.} \emph{Precision}: share of the ten papers that are relevant. \emph{Recall}: share of the hidden papers that are found.
-\emph{NDCG}~\cite{jarvelin2002}: rewards relevant papers placed near the top. \emph{MAP}: mean precision at the position of each relevant paper, divided by $\min(K,\text{number of relevant papers})$.
+\emph{NDCG}~\cite{jarvelin2002}: rewards relevant papers placed near the top. \emph{MAP}: mean precision at the position of each relevant paper, divided by the highest possible number of correct papers in the list (at most ten).
 \emph{MRR}: inverse of the position of the first relevant paper. Our implementation of precision, recall, NDCG and MRR is tested against the
 \texttt{ranx} library~\cite{ranx2022}, and MAP against an example computed by hand.
 
@@ -518,8 +518,8 @@ the person's three main topics, which is slightly optimistic.
 \caption{Quality for new users, by what they tell the system.}\label{fig:cold}
 \end{figure}
 
-We also measured the effect of stated preferences once papers are saved. Chosen topics do not improve accuracy (0.115 to 0.116 with three saved papers). Keeping two of the ten places for a newly followed
-topic even costs a little (0.1085 to 0.1047). We accept this cost so that readers see an effect when they follow a subject.
+We also measured the effect of stated preferences once papers are saved. Chosen topics do not improve accuracy (0.115 to 0.116 with three saved papers). While fewer than 12 papers are saved, we
+share five of the ten places between the followed topics. This costs accuracy (0.1085 to 0.0965 with three saved papers), but without it a reader who edits the profile sees almost no change. We chose the reader's control.
 
 \subsection{Diversity}
 
@@ -618,7 +618,7 @@ accounts and access rights. The complete site was also checked in Microsoft Edge
 \subsection{Future improvements (not implemented)}
 
 \begin{itemize}
-  \item A question-and-answer assistant that searches the collection before answering (retrieval-augmented generation) and chooses between the existing services (agent).
+  \item An assistant that answers questions in plain language. It would search the collection before answering (RAG, retrieval-augmented generation) and choose which existing service to call (agent).
   \item Authors, dates and venues from an open source such as OpenAlex, which would allow a temporal split, author-based reasons and classification of conferences.
   \item Learning from paper views, and lowering papers shown several times without being opened.
   \item A study with real researchers to measure satisfaction and the usefulness of explanations.

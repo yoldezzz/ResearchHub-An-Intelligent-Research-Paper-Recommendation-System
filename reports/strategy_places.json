@@ -3,22 +3,22 @@
   "saved_papers": {
     "3": {
       "people": 500,
-      "lists_changed_%": 73.6,
+      "lists_changed_%": 91.4,
       "without": 0.1085,
-      "with": 0.1047,
+      "with": 0.0965,
       "difference_95%": [
-        -0.0069,
-        -0.001
+        -0.0176,
+        -0.0063
       ]
     },
     "10": {
       "people": 371,
-      "lists_changed_%": 69.8,
+      "lists_changed_%": 91.4,
       "without": 0.1522,
-      "with": 0.1491,
+      "with": 0.1392,
       "difference_95%": [
-        -0.0062,
-        0.0
+        -0.0204,
+        -0.0062
       ]
     }
   }

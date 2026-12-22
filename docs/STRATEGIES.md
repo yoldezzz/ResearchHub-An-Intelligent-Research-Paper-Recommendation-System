@@ -53,12 +53,15 @@ New readers must choose at least one topic. They can also give an occupation, an
 - **Chosen topics add 1.0 to the score.** `evaluate_strategies.py preferences` tried strengths from 0 to 4 on half of the 500 new researchers.
   On the other half, NDCG@10 without and with 1.0 is 0.090 / 0.089 (1 saved paper), 0.115 / 0.116 (3), 0.133 / 0.134 (5), 0.167 / 0.165 (10).
   So chosen topics do not measurably improve accuracy once papers are saved, and 1.0 does little harm; stronger values hurt longer histories.
-- **Two places are kept for followed topics missing from the list**, so that following a new topic is always visible. This costs some accuracy:
-  0.1085 to 0.1047 with 3 saved papers (95% interval of the difference -0.0069 to -0.0010) and 0.1522 to 0.1491 with 10 (-0.0062 to 0.0000).
-  It is a choice in favour of the reader's control.
+- **Places are kept for followed topics**, so that editing the profile visibly changes the list. Below 12 saved papers, five of the ten places are
+  shared between the followed topics; from 12 on, two places. The last followed topic comes first, and added papers start at position 3.
+  Below 12 saved papers this costs accuracy: NDCG@10 goes from 0.1085 to 0.0965 with 3 saved papers (95% interval of the difference
+  -0.0176 to -0.0063) and from 0.1522 to 0.1392 with 10 (-0.0204 to -0.0062). It is a choice in favour of the reader's control.
+  The two places used from 12 saved papers on were not measured again in this form.
 - **Keywords** are matched with TF-IDF and add up to 1.0. Before anything is saved, every second paper comes from this match.
 - **Occupation**, before anything is saved and without keywords: every second paper is an introduction or survey (student, curious reader)
-  or a recently added paper (other occupations). Introductions are found by words in the title.
+  or a recently added paper (other occupations). Introductions are found by words in the title. Below 12 saved papers, up to two such papers
+  from the followed topics stay in the list.
 - **"Not for me"** removes the paper for good and takes up to 3.0 points from similar papers (MiniLM), unless they are closer to a paper the reader
   likes. `evaluate_strategies.py dislikes`, three simulated refusals, final half of the new researchers: similar papers in the next ten fall from
   4.4 to 3.6 (3 saved papers) and from 3.0 to 2.3 (10 saved). NDCG@10 goes from 0.157 to 0.162 and from 0.203 to 0.203; on the other half it

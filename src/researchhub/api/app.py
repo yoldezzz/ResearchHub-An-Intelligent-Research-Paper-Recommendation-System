@@ -323,7 +323,7 @@ def create_app(db: Database | None = None, service=None, site=None) -> FastAPI:
         ctx = context(db, user)
         if not ctx["history"]:
             return {"mode": "cold_start", **service.cold_start(topic or ctx["topics"], k, ctx["dismissed"], ctx["about"], ctx["hidden"], user["role"])}
-        found = service.for_you(ctx["history"], k, diverse, topic, ctx["hidden"], user["dataset_row"], ctx["dismissed"], ctx["topics"], ctx["about"])
+        found = service.for_you(ctx["history"], k, diverse, topic, ctx["hidden"], user["dataset_row"], ctx["dismissed"], ctx["topics"], ctx["about"], user["role"])
         return {"mode": "hybrid", "papers": simple(found["papers"])}
 
     @app.get("/api/recommendations/interests", tags=["recommendations"])

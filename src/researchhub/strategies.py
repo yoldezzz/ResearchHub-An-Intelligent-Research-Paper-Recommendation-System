@@ -1,4 +1,5 @@
 """Advanced strategies built on top of the hybrid engine (assignment section 4)."""
+from collections import Counter
 from itertools import zip_longest
 
 import numpy as np
@@ -47,14 +48,22 @@ def popular_in_topics(popularity, topic_of, topics, blocked=(), k: int = 10) -> 
     return np.array(out)
 
 
-def keep_places(ranked, candidates, topic_of, topics, places: int = 2):
-    """Give the last places to followed topics that are missing from the list, one paper per topic in turn.
-    candidates: best first. Returns the new list and the papers added."""
-    missing = [t for t in topics if t not in topic_of[ranked]]
-    queues = [[int(p) for p in candidates[topic_of[candidates] == t][:places]] for t in missing]
-    queues.sort(key=lambda q: list(candidates).index(q[0]) if q else len(candidates))     # best topic first
-    extra = [p for turn in zip_longest(*queues) for p in turn if p is not None][:places]
-    return np.array([*ranked[:len(ranked) - len(extra)], *extra], dtype=int), extra
+def keep_places(ranked, candidates, topic_of, topics, places: int = 5, first=()):
+    """Make every followed topic visible. `places` are shared between the followed topics (at least one each, the last followed
+    first), and at most `places` papers are added for topics below their share. candidates: best first. first: papers to add in any case.
+    Added papers take every second position from the third one. Returns the new list and the papers added."""
+    first, keep = list(first), [int(p) for p in ranked]
+    inside, size = {*keep, *first}, len(keep)
+    count, share = Counter(int(topic_of[p]) for p in inside), -(-places // max(len(topics), 1))
+    queues = [[int(p) for p in candidates[topic_of[candidates] == t] if int(p) not in inside][:max(share - count[t], 0)] for t in reversed(topics)]
+    extra = first + [p for row in zip_longest(*queues) for p in row if p is not None][:min(places, size - len(first))]
+    for _ in extra:            # leave out the lowest paper of another topic, else of the best represented followed topic
+        others = [p for p in keep if topic_of[p] not in topics]
+        left = Counter(topic_of[p] for p in keep)
+        keep.remove(others[-1] if others else max(reversed(keep), key=lambda p: left[topic_of[p]]))
+    for i, p in enumerate(extra):
+        keep.insert(2 * i + 2, p)
+    return np.array(keep, dtype=int), extra
 
 
 # ------------------------------------------------------------------ 4.3 discovery

@@ -12,7 +12,8 @@ export default function ForYou() {
   const [diverse, setDiverse] = useState(false);
   const [topic, setTopic] = useState("");
   const [sorting, setSorting] = useState(false);
-  const list = useLoad(() => api("recommendations/for-you", { params: { diverse, topic } }), [diverse, topic]);
+  const wanted = JSON.stringify(profile.interests);      // a change in Profile, even one still being saved, reloads the list
+  const list = useLoad(() => api("recommendations/for-you", { params: { diverse, topic } }), [diverse, topic, wanted]);
   const cold = list.data?.mode === "cold_start";
   // the list is out of date as soon as the reader saves, likes, refuses or removes something
   const now = Object.values(lists).map((s) => [...s].sort().join()).join("|") + "|" + refused.join();

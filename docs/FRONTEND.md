@@ -53,7 +53,7 @@ The administrator cannot open the lists of real accounts, only totals and anonym
 - **People / Text bar (administrator).** The hybrid score is a sum, so it can be shown as two parts: *People* = matrix factorization + user KNN
   + item KNN, *Text* = TF-IDF + MiniLM. The numbers are the real weighted scores, not percentages. A negative part is written but has no bar.
 - **One icon and colour per field**, chosen with equal lightness, so the subject of a paper is visible before reading. The name is always written too.
-- **The occupation changes only the first list**: introductions and surveys for a student or a curious reader, the newest papers for the others.
+- **The occupation counts only while fewer than 12 papers are saved**: introductions and surveys for a student or a curious reader, the newest papers for the others.
 - **Filtering by author is not possible**, because the dataset has no authors. The Explore page says so.
 - Animations are short and are switched off when the system asks for reduced motion.
 - **Filled and hollow bullets.** A filled bullet is a signal the model used. A hollow one is a supporting fact.

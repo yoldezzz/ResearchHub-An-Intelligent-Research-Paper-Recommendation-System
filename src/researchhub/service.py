@@ -10,9 +10,13 @@ from .engine import COMPONENTS, DISLIKE, TEXT, Engine
 from .explain import explain, explain_order
 
 DIVERSITY = 0.6        # chosen on validation: scripts/evaluate_strategies.py diversity
-FOLLOWED_PLACES = 2    # places kept for followed topics, so that following a new topic is always visible
+FOLLOWED_PLACES = (5, 2)  # papers out of ten from followed topics, while few papers are saved and later: evaluate_strategies.py places
+ROLE_PLACES = 2        # papers out of ten that suit the occupation, while few papers are saved
+FEW_SAVED = 12         # below: the first weight group of the hybrid
 MAIN_SUBJECTS = 5       # most-read subjects shown on the Trending page, besides the followed ones
 BEGINNERS = ("student", "curious")
+ROLE_TEXT = {"overview": "An introduction or overview: a good place to start.",
+             "newest": "One of the newest papers here, already saved by {saves} researchers."}
 OVERVIEW = re.compile(r"\b(introduction|introductory|tutorial|survey|review|overview|primer|guide|handbook|beginner)", re.I)
 RECENT_SLICES = 4      # out of 40: the newest tenth of the papers
 
@@ -55,9 +59,10 @@ class Recommender:
         return r[~state.blocked[r]]
 
     # -------------------------------------------------------------- strategies
-    def for_you(self, history, k=10, diverse=False, only_topics=(), hide_topics=(), exclude_user=None, dismissed=(), topics=(), about=""):
+    def for_you(self, history, k=10, diverse=False, only_topics=(), hide_topics=(), exclude_user=None, dismissed=(), topics=(), about="", role=""):
         """Hybrid list, optionally diversified and filtered by the researcher.
-        topics, about: declared preferences; they raise the score of matching papers a little."""
+        topics, about: declared preferences; they raise the score of matching papers a little.
+        role: occupation; it chooses a few papers of the followed topics while few papers are saved."""
         s = self.e.prepare(history, exclude_user, dismissed, topics, about)
         ranked = self._full_ranking(s) if len(only_topics) or len(hide_topics) or s.preference is not None else self.e.ranking(s)
         ranked = self._allowed(ranked, only_topics, hide_topics)
@@ -66,14 +71,22 @@ class Recommender:
             top = ranked[:100]
             ranked = top[st.mmr(s.total[top], self.e.emb[top], k, DIVERSITY)]
         ranked = ranked[:k]
-        extra = []
+        extra, fit = [], []
         if len(topics) and not len(only_topics) and k >= 5:
-            ranked, extra = st.keep_places(ranked, candidates, self.e.topic, topics, FOLLOWED_PLACES)
-        order = [] if diverse else explain_order([self.e.detail(s, p) for p in ranked[:5]])
+            few = len(s.history) < FEW_SAVED
+            if role and few:
+                suits = (self.overview if role in BEGINNERS else self.recent) & np.isin(self.e.topic, list(topics))
+                fit = [int(p) for p in candidates[suits[candidates]][:ROLE_PLACES]]
+            ranked, extra = st.keep_places(ranked, candidates, self.e.topic, topics, FOLLOWED_PLACES[not few], first=[p for p in fit if p not in ranked])
+        order = [] if diverse or extra else explain_order([self.e.detail(s, p) for p in ranked[:5]])
         rows = self._explained(s, ranked)
         for row in rows:
             if row["id"] in extra:          # say first why it is really here
                 row["reasons"].sort(key=lambda r: r["rule"] != "chosen_topic")
+            if row["id"] in fit:
+                rule = "overview" if role in BEGINNERS else "newest"
+                row["reasons"].insert(0, {"rule": rule, "kind": "model", "papers": [], "data": {"topic": row["topic"], "count": row["saves"], "words": []},
+                                          "text": ROLE_TEXT[rule].format(**row)})
         return {"papers": rows, "order": order}
 
     def by_interest(self, history=(), keywords="", topics=(), k=10, exclude_user=None, dismissed=(), hide_topics=()):
@@ -180,13 +193,13 @@ class Recommender:
         """4.4: nothing saved yet. Popular papers, inside the chosen topics if there are any.
         Every second paper follows the keywords or, without keywords, the occupation:
         introductions and surveys for beginners, recent papers for the others."""
-        e = self.e
+        e, topics = self.e, list(topics)[::-1]                            # the last chosen topic first, so that it is always visible
         allowed = ~np.isin(e.topic, list(hide_topics))
         allowed[np.asarray(dismissed, dtype=int)] = False
 
         keep = 1 - e.closeness(dismissed) if len(dismissed) else 1.0      # papers like the refused ones go down
 
-        def best(value, ok):
+        def best(value, ok, topics=topics):
             """Best papers of each topic in turn; without topics, best papers overall."""
             value = np.where(ok & allowed, value * keep, -1.0)
             ids = st.popular_in_topics(value, e.topic, topics, (), k) if len(topics) else st.popular(value, (), k)
@@ -195,12 +208,14 @@ class Recommender:
         where = "in {topic}, a topic you chose" if len(topics) else "in the whole library"
         popular = {p: "Saved by {saves} researchers, among the most saved " + where + "." for p in best(e.popularity, True)}
         query, match = e.match_text(keywords)
+        half = (k + 1) // 2
+        turned = topics[half:] + topics[:half]                            # with many topics, the second list starts where the first stops
         if match is not None:
-            second = {p: f"It matches your keywords: {', '.join(e.shared_words(query, p)[:4])}." for p in best(match, match > 0)}
+            second = {p: f"It matches your keywords: {', '.join(e.shared_words(query, p)[:4])}." for p in best(match, match > 0, turned)}
         elif role in BEGINNERS:
-            second = {p: "An introduction or overview: a good place to start." for p in best(e.popularity, self.overview)}
+            second = {p: ROLE_TEXT["overview"] for p in best(e.popularity, self.overview, turned)}
         elif role:
-            second = {p: "One of the newest papers here, already saved by {saves} researchers." for p in best(e.popularity, self.recent)}
+            second = {p: ROLE_TEXT["newest"] for p in best(e.popularity, self.recent, turned)}
         else:
             second = {}
         rows, reasons = [], {**popular, **second}

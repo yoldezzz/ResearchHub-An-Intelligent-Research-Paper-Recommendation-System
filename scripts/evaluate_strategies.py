@@ -131,7 +131,8 @@ def preferences(n_new=500):
 
 
 def places(n_new=500):
-    """What do the two places kept for followed topics cost? Same new researchers as in coldstart()."""
+    """What do the places kept for followed topics cost? Five places, as in the application below 12 saved papers.
+    Same new researchers as in coldstart()."""
     from researchhub.engine import PREFERENCE, Engine
     known, test, topic = load("train") + load("val"), load("test"), topic_table().topic.to_numpy()
     rng = np.random.default_rng(config.SEED)
