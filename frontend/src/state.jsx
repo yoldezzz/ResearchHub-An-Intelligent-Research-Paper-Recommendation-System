@@ -1,6 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { api, hasToken, setToken, whenExpired } from "./api";
 
+// Where each kind of paper list lives in the API, and what we say when it changes
+export const KINDS = {
+  saved: { path: "library", on: "Saved to your library.", off: "Removed from your library." },
+  liked: { path: "marks/liked", on: "Liked. We'll suggest more like this.", off: "Like removed." },
+  watchlist: { path: "marks/watchlist", on: "Added to your watchlist.", off: "Removed from your watchlist." },
+};
+const NONE = { saved: new Set(), liked: new Set(), watchlist: new Set() };
+
 const Ctx = createContext(null);
 export const useApp = () => useContext(Ctx);
 
@@ -21,14 +29,14 @@ export function AppProvider({ children }) {
   const [profile, setProfile] = useState(null);
   const [ready, setReady] = useState(!hasToken());
   const [failure, setFailure] = useState(null);
-  const [saved, setSaved] = useState(new Set());
+  const [lists, setLists] = useState(NONE);
   const [topics, setTopics] = useState([]);
   const [toast, setToast] = useState(null);
 
   const refresh = useCallback(async () => {
     const [p, lib] = await Promise.all([api("profile"), api("library")]);
     setProfile(p);
-    setSaved(new Set(lib.map((x) => x.id)));
+    setLists(Object.fromEntries(Object.keys(KINDS).map((k) => [k, new Set(lib.filter((x) => x[k]).map((x) => x.id))])));
     return p;
   }, []);
 
@@ -48,10 +56,10 @@ export function AppProvider({ children }) {
   const attempt = async (action) => {
     try { await action(); return true; } catch (e) { setToast({ text: e.message }); return false; }
   };
-  const mark = (id, on) => setSaved((s) => { const n = new Set(s); on ? n.add(id) : n.delete(id); return n; });
+  const mark = (kind, id, on) => setLists((s) => { const n = new Set(s[kind]); on ? n.add(id) : n.delete(id); return { ...s, [kind]: n }; });
 
   const value = {
-    profile, ready, failure, retry: start, saved, topics, toast, setToast, refresh,
+    profile, ready, failure, retry: start, lists, topics, toast, setToast, refresh,
     async enter(path, body) {
       const r = await api(path, { method: "POST", body });
       setToken(r.token);
@@ -61,15 +69,14 @@ export function AppProvider({ children }) {
       await api("auth/logout", { method: "POST" }).catch(() => {});
       setToken(null);
       setProfile(null);
-      setSaved(new Set());
+      setLists(NONE);
     },
-    async toggleSave(paper) {
-      const on = !saved.has(paper.id);
-      const call = (add) => api(`library/${paper.id}`, add ? { method: "PUT", body: {} } : { method: "DELETE" });
-      mark(paper.id, on);
-      if (!(await attempt(() => call(on)))) return mark(paper.id, !on);
-      setToast({ text: on ? "Saved to your library." : "Removed from your library.",
-        undo: () => { mark(paper.id, !on); attempt(() => call(!on)); } });
+    async toggle(kind, paper) {
+      const on = !lists[kind].has(paper.id);
+      const call = (add) => api(`${KINDS[kind].path}/${paper.id}`, add ? { method: "PUT", body: kind === "saved" ? {} : undefined } : { method: "DELETE" });
+      mark(kind, paper.id, on);
+      if (!(await attempt(() => call(on)))) return mark(kind, paper.id, !on);
+      setToast({ text: KINDS[kind][on ? "on" : "off"], undo: () => { mark(kind, paper.id, !on); attempt(() => call(!on)); } });
     },
     async dismiss(paper, putBack) {
       if (!(await attempt(() => api(`dismissed/${paper.id}`, { method: "PUT" })))) return putBack();

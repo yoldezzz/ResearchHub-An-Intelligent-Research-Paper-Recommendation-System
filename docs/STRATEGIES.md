@@ -45,6 +45,20 @@ paper, the normal hybrid takes over.
 - The application should therefore ask new users to pick topics, then to save at least 3 to 5 papers.
 - The selected topics are simulated by the three main topics of the person's library, which is slightly optimistic.
 
+### Declared preferences after sign-up
+
+New readers must choose at least one topic. They can also describe a background and later like papers or put them on a watchlist.
+
+- **Saved, liked and watchlist papers count the same.** The dataset only contains bookmarks, so different weights could not be tested.
+- **Chosen topics add 1.0 to the score.** `evaluate_strategies.py preferences` tried strengths from 0 to 4 on half of the 500 new researchers.
+  On the other half, NDCG@10 without and with 1.0 is 0.090 / 0.089 (1 saved paper), 0.115 / 0.116 (3), 0.133 / 0.134 (5), 0.167 / 0.165 (10).
+  So chosen topics do not measurably improve accuracy once papers are saved, and 1.0 does little harm; stronger values hurt longer histories.
+- **Two places are kept for followed topics missing from the list**, so that following a new topic is always visible. This costs some accuracy:
+  0.1085 to 0.1047 with 3 saved papers (95% interval of the difference -0.0069 to -0.0010) and 0.1522 to 0.1491 with 10 (-0.0062 to 0.0000).
+  It is a choice in favour of the reader's control.
+- **Background and keywords** are matched with TF-IDF and add up to 1.0. Before anything is saved, every second paper comes from this match.
+  This part has **not been evaluated**: the dataset has no backgrounds.
+
 ## 4.3 Discovery
 
 **Method:** each unread topic is scored by co-reading (do people who read your topics also read it?) and closeness of the texts.

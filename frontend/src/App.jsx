@@ -1,20 +1,23 @@
-import { BarChart3, Bookmark, Columns3, Compass, LogOut, Moon, Search, SlidersHorizontal, Sparkles, Sun, TrendingUp } from "lucide-react";
+import { BarChart3, Bookmark, Compass, LineChart, ListOrdered, LogOut, Moon, Search, SlidersHorizontal, Sparkles, Sun, TrendingUp } from "lucide-react";
 import { useEffect, useState } from "react";
 import { HashRouter, Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { AppProvider, useApp } from "./state";
-import Compare from "./pages/Compare";
 import Discover from "./pages/Discover";
 import Explore from "./pages/Explore";
 import ForYou from "./pages/ForYou";
+import Inspect from "./pages/Inspect";
 import Interests from "./pages/Interests";
 import Library from "./pages/Library";
 import Paper from "./pages/Paper";
 import Results from "./pages/Results";
+import Start from "./pages/Start";
 import Trending from "./pages/Trending";
+import Trends from "./pages/Trends";
 import Welcome from "./pages/Welcome";
 
 const NAV = [["/", "For you", Sparkles], ["/discover", "Discover", Compass], ["/trending", "Trending", TrendingUp], ["/explore", "Explore", Search],
-  ["/library", "Library", Bookmark], ["/interests", "Interests", SlidersHorizontal], ["/compare", "Compare", Columns3], ["/results", "Results", BarChart3]];
+  ["/library", "Library", Bookmark], ["/interests", "Interests", SlidersHorizontal]];
+const ADMIN_NAV = [["/", "Results", BarChart3], ["/inspect", "How it decides", ListOrdered], ["/trends", "Trends", LineChart], ["/explore", "Explore", Search]];
 
 export function ThemeButton() {
   const system = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
@@ -45,16 +48,21 @@ function Shell() {
   if (failure) return <main className="center"><div className="notice" role="alert"><p>{failure}</p><button className="btn" onClick={retry}>Try again</button></div></main>;
   if (!ready) return <main className="center" aria-busy="true"><p className="wordmark">ResearchHub</p></main>;
   if (!profile) return <Welcome />;
+  if (profile.needs_welcome) return <Start />;
   return (
     <div className="shell">
       <aside><p className="wordmark">ResearchHub</p>
-        <nav aria-label="Main">{NAV.map(([to, label, Icon]) => <NavLink key={to} to={to} end={to === "/"}><Icon size={18} aria-hidden />{label}</NavLink>)}</nav>
-        <div className="account"><p><b>{profile.display_name}</b>{profile.is_demo && <small>Demo profile</small>}</p>
+        <nav aria-label="Main">{(profile.is_admin ? ADMIN_NAV : NAV).map(([to, label, Icon]) => <NavLink key={to} to={to} end={to === "/"}><Icon size={18} aria-hidden />{label}</NavLink>)}</nav>
+        <div className="account"><p><b>{profile.display_name}</b>{profile.is_demo && <small>Demo profile</small>}{profile.is_admin && <small>Technical view</small>}</p>
           <ThemeButton /><button className="btn icon" onClick={leave} aria-label="Log out" title="Log out"><LogOut size={17} /></button></div></aside>
       <main><Routes>
-        <Route path="/" element={<ForYou />} /><Route path="/discover" element={<Discover />} /><Route path="/trending" element={<Trending />} />
-        <Route path="/explore" element={<Explore />} /><Route path="/library" element={<Library />} /><Route path="/interests" element={<Interests />} />
-        <Route path="/compare" element={<Compare />} /><Route path="/results" element={<Results />} /><Route path="/paper/:id" element={<Paper />} />
+        {profile.is_admin ? <>
+          <Route path="/" element={<Results />} /><Route path="/inspect" element={<Inspect />} /><Route path="/trends" element={<Trends />} />
+        </> : <>
+          <Route path="/" element={<ForYou />} /><Route path="/discover" element={<Discover />} /><Route path="/trending" element={<Trending />} />
+          <Route path="/library" element={<Library />} /><Route path="/interests" element={<Interests />} />
+        </>}
+        <Route path="/explore" element={<Explore />} /><Route path="/paper/:id" element={<Paper />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes></main>
     </div>);

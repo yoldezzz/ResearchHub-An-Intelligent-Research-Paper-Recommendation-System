@@ -1,4 +1,6 @@
 """Advanced strategies built on top of the hybrid engine (assignment section 4)."""
+from itertools import zip_longest
+
 import numpy as np
 from scipy import sparse
 from scipy.stats import norm
@@ -43,6 +45,16 @@ def popular_in_topics(popularity, topic_of, topics, blocked=(), k: int = 10) -> 
             if q and len(out) < k:
                 out.append(q.pop(0))
     return np.array(out)
+
+
+def keep_places(ranked, candidates, topic_of, topics, places: int = 2):
+    """Give the last places to followed topics that are missing from the list, one paper per topic in turn.
+    candidates: best first. Returns the new list and the papers added."""
+    missing = [t for t in topics if t not in topic_of[ranked]]
+    queues = [[int(p) for p in candidates[topic_of[candidates] == t][:places]] for t in missing]
+    queues.sort(key=lambda q: list(candidates).index(q[0]) if q else len(candidates))     # best topic first
+    extra = [p for turn in zip_longest(*queues) for p in turn if p is not None][:places]
+    return np.array([*ranked[:len(ranked) - len(extra)], *extra], dtype=int), extra
 
 
 # ------------------------------------------------------------------ 4.3 discovery

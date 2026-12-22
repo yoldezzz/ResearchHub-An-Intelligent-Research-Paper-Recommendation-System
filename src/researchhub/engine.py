@@ -4,6 +4,7 @@ The evaluated models score researchers of the dataset. The application also need
 register later, so every component is recomputed from a history (a list of paper ids).
 """
 import json
+import re
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -19,7 +20,14 @@ COMPONENTS = ("als", "user_knn", "item_knn", "tfidf", "minilm")
 VAGUE = ACADEMIC | {"model", "models", "books", "system", "systems", "application", "applications", "theory", "world",
                     "document", "documents", "specification", "specifications", "description", "descriptions", "general",
                     "generalized", "missing", "techniques", "technique", "process", "processes", "information", "make",
-                    "people", "way", "ways", "years", "good", "second", "understanding", "readers", "reader", "topics"}
+                    "people", "way", "ways", "years", "good", "second", "understanding", "readers", "reader", "topics", "want",
+                    "increasing", "importance", "interesting", "current", "useful", "usefulness", "additional", "order", "produce", "help"}
+# Words people use to describe themselves; they say nothing about the papers they want
+PERSONAL = {"student", "students", "university", "school", "degree", "master", "masters", "bachelor", "phd", "professor", "teacher",
+            "engineer", "researcher", "researchers", "interested", "interest", "interests", "work", "working", "studying", "study",
+            "background", "senior", "junior", "year", "job", "company", "learn", "love", "like", "want", "currently"}
+# Score added to a paper in a chosen topic, or to the best match of the declared text (scripts/evaluate_strategies.py preferences)
+PREFERENCE = 1.0
 PEOPLE, TEXT = ("als", "user_knn", "item_knn"), ("tfidf", "minilm")
 
 
@@ -40,10 +48,14 @@ class State:
     neighbours: np.ndarray
     als_solver: np.ndarray = field(repr=False, default=None)
     profile: sparse.csr_matrix = field(repr=False, default=None)
+    topics: tuple = ()                  # declared by the person
+    about: sparse.csr_matrix = field(repr=False, default=None)
+    preference: np.ndarray = field(repr=False, default=None)
 
     @property
     def total(self):
-        return self.weights @ self.scores
+        hybrid = self.weights @ self.scores
+        return hybrid if self.preference is None else hybrid + self.preference
 
 
 def _best(family, name):
@@ -96,8 +108,9 @@ class Engine:
         self.citations = sparse.load_npz(config.PROCESSED / "citations.npz").tocsr()
 
     # ---------------------------------------------------------------- scoring
-    def prepare(self, history, exclude_user: int | None = None, dismissed=()) -> State:
-        """exclude_user: row of this person in the dataset, if any. dismissed: papers never to suggest."""
+    def prepare(self, history, exclude_user: int | None = None, dismissed=(), topics=(), about="") -> State:
+        """exclude_user: row of this person in the dataset, if any. dismissed: papers never to suggest.
+        topics, about: what the person declared (chosen topics; keywords and background as text)."""
         h = np.unique(np.asarray(history, dtype=int))
         if len(h) == 0:
             raise ValueError("empty history: use a cold-start strategy")
@@ -129,7 +142,25 @@ class Engine:
         z = (raw - raw.mean(1, keepdims=True)) / (raw.std(1, keepdims=True) + 1e-9)
         blocked = np.isin(self.work, self.work[h])  # saved papers and other editions of them
         blocked[np.asarray(dismissed, dtype=int)] = True
-        return State(h, z, self.group_weights[np.digitize(len(h), self.groups)], blocked, near, solver, profile)
+        state = State(h, z, self.group_weights[np.digitize(len(h), self.groups)], blocked, near, solver, profile)
+        query, match = self.match_text(about)
+        if len(topics) or match is not None:
+            state.topics, state.about = tuple(topics), query
+            state.preference = PREFERENCE * np.isin(self.topic, list(topics)) + (PREFERENCE * match if match is not None else 0)
+        return state
+
+    def match_text(self, text: str):
+        """Papers matching a free text, from 0 to 1. (None, None) if no useful word is known."""
+        words = " ".join(w for w in re.findall(r"[^\W_]+(?:-[^\W_]+)*", text.lower()) if w not in PERSONAL | VAGUE)
+        query = self.vectorizer.transform([words])
+        if not query.nnz:
+            return None, None
+        match = (query @ self.by_term).toarray().ravel()
+        return query, match / match.max()
+
+    def shared_words(self, query, paper: int) -> list[str]:
+        words = [self.terms[i] for i in query.multiply(self.features[paper]).tocsr().indices]
+        return [str(w) for w in words if not any(w != o and w in o.split() for o in words)]   # keep the phrase only
 
     def ranking(self, state: State, n: int = 150) -> np.ndarray:
         """Candidates proposed by the components, best hybrid score first."""
@@ -140,7 +171,10 @@ class Engine:
 
     def detail(self, state: State, paper: int) -> Recommendation:
         parts = state.weights * state.scores[:, paper]
-        return Recommendation(int(paper), float(parts.sum()), dict(zip(COMPONENTS, map(float, parts))))
+        parts = dict(zip(COMPONENTS, map(float, parts)))
+        if state.preference is not None:
+            parts["preferences"] = float(state.preference[paper])
+        return Recommendation(int(paper), sum(parts.values()), parts)
 
     def recommend(self, state: State, k: int = 10) -> list[Recommendation]:
         return [self.detail(state, p) for p in self.ranking(state)[:k]]

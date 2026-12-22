@@ -1,6 +1,7 @@
-import { Bookmark, BookmarkCheck, Network, Users, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { Bookmark, BookmarkCheck, Clock, Heart, Network, Users, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { api } from "./api";
 import { useApp } from "./state";
 
 export function PageHead({ title, children }) {
@@ -22,7 +23,7 @@ export const split = (parts) => ({ people: sum(parts, ["als", "user_knn", "item_
 
 export function Legend() {
   return <p className="legend"><span><i className="dot people" />People: what similar researchers saved</span>
-    <span><i className="dot text" />Text: how close it is to your papers</span></p>;
+    <span><i className="dot text" />Text: how close it is to their own papers</span></p>;
 }
 
 function Evidence({ parts, max }) {
@@ -35,12 +36,18 @@ function Evidence({ parts, max }) {
     </div>);
 }
 
-export function SaveButton({ paper, full }) {
-  const { saved, toggleSave } = useApp();
-  const on = saved.has(paper.id);
-  const Icon = on ? BookmarkCheck : Bookmark;
-  return <button className={`btn ${on ? "on" : ""} ${full ? "primary" : ""}`} aria-pressed={on} onClick={() => toggleSave(paper)}>
-    <Icon size={16} aria-hidden />{on ? "Saved" : "Save"}</button>;
+/** Save, like and watchlist. All three tell the recommender what the person enjoys. */
+export function PaperActions({ paper, words }) {
+  const { profile, lists, toggle } = useApp();
+  if (profile.is_admin) return null;      // the administrator has no reading list
+  const kinds = [["saved", lists.saved.has(paper.id) ? BookmarkCheck : Bookmark, lists.saved.has(paper.id) ? "Saved" : "Save"],
+    ["liked", Heart, lists.liked.has(paper.id) ? "Liked" : "Like"], ["watchlist", Clock, lists.watchlist.has(paper.id) ? "On watchlist" : "Watchlist"]];
+  return kinds.map(([kind, Icon, word]) => {
+    const on = lists[kind].has(paper.id), text = words || kind === "saved";
+    return <button key={kind} className={`btn ${on ? "on" : ""} ${text ? "" : "icon"}`} aria-pressed={on} title={text ? undefined : word}
+      aria-label={text ? undefined : `${word}: ${paper.title}`} onClick={() => toggle(kind, paper)}>
+      <Icon size={16} aria-hidden fill={on && kind === "liked" ? "currentColor" : "none"} />{text && word}</button>;
+  });
 }
 
 export function Meta({ paper }) {
@@ -66,22 +73,41 @@ export function PaperCard({ paper, rank, max, onDismiss, children }) {
           {open ? "Show fewer reasons" : `Show ${reasons.length - 2} more reason${reasons.length > 3 ? "s" : ""}`}</button>}
         {children}
       </div>
-      <div className="paper-actions"><SaveButton paper={paper} />
+      <div className="paper-actions"><PaperActions paper={paper} />
         {onDismiss && <button className="btn icon" onClick={onDismiss} aria-label={`Not interested in ${paper.title}`} title="Not interested"><X size={16} /></button>}</div>
     </article>);
 }
 
-export function PaperList({ papers, ranked, dismissable = true, evidence = true }) {
+export function PaperList({ papers, ranked, dismissable = true }) {
   const { dismiss } = useApp();
   const [gone, setGone] = useState([]);
   const max = Math.max(0, ...papers.filter((p) => p.parts).map((p) => { const s = split(p.parts); return Math.max(0, s.people) + Math.max(0, s.text); }));
   const left = papers.filter((p) => !gone.includes(p.id));
   if (!left.length) return <div className="notice"><p>No papers left in this list. Reload the page for new suggestions, or show more topics.</p></div>;
   return <div className="papers">{left.map((p) => (
-    <PaperCard key={p.id} paper={p} rank={ranked && papers.indexOf(p) + 1} max={evidence ? max : 0} onDismiss={dismissable && (() => {
+    <PaperCard key={p.id} paper={p} rank={ranked && papers.indexOf(p) + 1} max={max} onDismiss={dismissable && (() => {
       setGone((g) => [...g, p.id]);
       dismiss(p, () => setGone((g) => g.filter((id) => id !== p.id)));
     })} />))}</div>;
+}
+
+/** The background text, with topics proposed from it. */
+export function Background({ value, onChange, chosen, onPick }) {
+  const { topics } = useApp();
+  const [found, setFound] = useState([]);
+  useEffect(() => {
+    if (value.trim().length < 4) return setFound([]);
+    let live = true;
+    const wait = setTimeout(() => api("topics/suggested", { params: { text: value } }).then((r) => live && setFound(r), () => {}), 500);
+    return () => { live = false; clearTimeout(wait); };
+  }, [value]);
+  const fresh = topics.filter((t) => found.includes(t.topic) && !chosen.includes(t.topic));
+  return <div className="background">
+    <textarea aria-label="Your background" rows={3} maxLength={500} value={value} onChange={(e) => onChange(e.target.value)}
+      placeholder="For example: business analytics student, writing a thesis on customer reviews and text mining" />
+    {fresh.length > 0 && <p className="tags"><span>Suggested topics:</span>{fresh.map((t) =>
+      <button type="button" key={t.topic} className="chip" aria-label={`Add ${t.name}`} onClick={() => onPick(t.topic)}>+ {t.name}</button>)}</p>}
+  </div>;
 }
 
 export function TopicPicker({ chosen, onToggle, disabled = [] }) {

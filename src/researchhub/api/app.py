@@ -6,13 +6,14 @@ import time
 from contextlib import asynccontextmanager
 from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StringConstraints
 from scipy import sparse
 
 from .. import config
+from ..engine import COMPONENTS
 from . import security
 from .database import Database
 
@@ -32,6 +33,7 @@ DEMOS = {"recsys": (16, "Recommender systems researcher"), "neuro": (62, "Neuros
 N_PAPERS, N_TOPICS = 16980, 60
 Username = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=30, pattern=r"^[A-Za-z0-9_.-]+$")]
 Keyword = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=60)]
+Background = Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)]
 TopicId = Annotated[int, Field(ge=0, lt=N_TOPICS)]
 
 
@@ -50,10 +52,16 @@ class LibraryEntry(BaseModel):
     is_read: bool = False
 
 
+class Welcome(BaseModel):
+    topics: list[TopicId] = Field(min_length=1, max_length=20)
+    background: Background = ""
+
+
 class Interests(BaseModel):
     topics: list[TopicId] = Field(default=[], max_length=20)
     hidden_topics: list[TopicId] = Field(default=[], max_length=40)
     keywords: list[Keyword] = Field(default=[], max_length=20)
+    background: Background = ""
 
 
 def build_service():
@@ -87,24 +95,34 @@ def create_app(db: Database | None = None, service=None, site=None) -> FastAPI:
         scheme, _, token = authorization.partition(" ")
         if scheme.lower() == "bearer" and token:
             with db.app() as c:
-                row = c.execute("SELECT u.id, u.username, u.display_name, u.dataset_row FROM sessions s JOIN users u ON u.id = s.user_id "
+                row = c.execute("SELECT u.id, u.username, u.display_name, u.dataset_row, u.is_admin, u.onboarded, u.background FROM sessions s JOIN users u ON u.id = s.user_id "
                                 "WHERE s.token_hash = ? AND s.expires_at > ?", (security.token_hash(token), int(time.time()))).fetchone()
             if row:
                 return {**dict(row), "token": token}
         raise HTTPException(401, "Please log in.", {"WWW-Authenticate": "Bearer"})
 
     User = Annotated[dict, Depends(current_user)]
+
+    def admin_only(user: User):
+        if not user["is_admin"]:
+            raise HTTPException(403, "This page is for the administrator.")
+
     PaperId = Annotated[int, Field(ge=0, lt=N_PAPERS)]
 
     def context(db, user) -> dict:
         """Everything the strategies need to know about the person."""
         with db.app() as c:
             ids = lambda t: [r[0] for r in c.execute(f"SELECT paper_id FROM {t} WHERE user_id = ?", (user["id"],))]
-            history, dismissed = ids("library"), ids("dismissed")
+            # saved, liked and watchlist papers all describe the person, and none of them is recommended again
+            history, dismissed = sorted({*ids("library"), *ids("marks")}), ids("dismissed")
             prefs = c.execute("SELECT kind, value FROM interests WHERE user_id = ? ORDER BY rowid", (user["id"],)).fetchall()
         pick = lambda k: [r["value"] for r in prefs if r["kind"] == k]
         return {"history": history, "dismissed": dismissed, "topics": list(map(int, pick("topic"))),
-                "hidden": list(map(int, pick("hidden_topic"))), "keywords": pick("keyword")}
+                "hidden": list(map(int, pick("hidden_topic"))), "keywords": pick("keyword"), "about": " ".join([*pick("keyword"), user["background"]])}
+
+    def simple(rows):
+        """Readers see the main reasons; the scores behind them are for the administrator."""
+        return [{**{k: v for k, v in r.items() if k not in ("score", "parts")}, "reasons": r["reasons"][:4]} for r in rows]
 
     def open_session(c, user_id: int) -> str:
         token, hashed, expires = security.new_token()
@@ -165,8 +183,18 @@ def create_app(db: Database | None = None, service=None, site=None) -> FastAPI:
         if ctx["history"]:
             detected = service.e.interests_of(service.e.prepare(ctx["history"], user["dataset_row"]), 8)
         return {"username": user["username"], "display_name": user["display_name"], "is_demo": user["dataset_row"] is not None,
+                "is_admin": bool(user["is_admin"]), "needs_welcome": not (user["onboarded"] or user["is_admin"] or user["dataset_row"] is not None),
                 "saved": len(ctx["history"]), "detected": detected,
-                "interests": {"topics": ctx["topics"], "hidden_topics": ctx["hidden"], "keywords": ctx["keywords"]}}
+                "interests": {"topics": ctx["topics"], "hidden_topics": ctx["hidden"], "keywords": ctx["keywords"],
+                              "background": user["background"]}}
+
+    @app.put("/api/welcome", status_code=204, tags=["profile"])
+    def welcome(body: Welcome, user: User, db: DB):
+        """First visit: the preferred topics are required, the background is optional."""
+        with db.app() as c:
+            c.execute("UPDATE users SET onboarded = 1, background = ? WHERE id = ?", (body.background, user["id"]))
+            c.execute("DELETE FROM interests WHERE user_id = ? AND kind IN ('topic', 'hidden_topic')", (user["id"],))
+            c.executemany("INSERT INTO interests VALUES (?, 'topic', ?)", [(user["id"], str(t)) for t in dict.fromkeys(body.topics)])
 
     @app.put("/api/interests", tags=["profile"])
     def set_interests(body: Interests, user: User, db: DB):
@@ -176,15 +204,25 @@ def create_app(db: Database | None = None, service=None, site=None) -> FastAPI:
         rows = [("topic", str(t)) for t in dict.fromkeys(body.topics)] + [("hidden_topic", str(t)) for t in dict.fromkeys(body.hidden_topics)]
         rows += [("keyword", k) for k in dict.fromkeys(k.lower() for k in body.keywords)]
         with db.app() as c:
+            c.execute("UPDATE users SET background = ? WHERE id = ?", (body.background, user["id"]))
             c.execute("DELETE FROM interests WHERE user_id = ?", (user["id"],))
             c.executemany("INSERT INTO interests VALUES (?, ?, ?)", [(user["id"], *r) for r in rows])
         return {"saved": len(rows)}
 
     @app.get("/api/library", tags=["profile"])
     def library(user: User, db: DB, service: Service):
+        """Every paper that is saved, liked or on the watchlist, newest first."""
         with db.app() as c:
-            rows = c.execute("SELECT paper_id, is_read, added_at FROM library WHERE user_id = ? ORDER BY added_at DESC, paper_id", (user["id"],)).fetchall()
-        return [{**service.paper(r["paper_id"]), "is_read": bool(r["is_read"]), "added_at": r["added_at"]} for r in rows]
+            rows = c.execute("SELECT paper_id, 'saved' AS kind, is_read, added_at FROM library WHERE user_id = ? "
+                             "UNION ALL SELECT paper_id, kind, 0, added_at FROM marks WHERE user_id = ? ORDER BY added_at DESC, paper_id",
+                             (user["id"], user["id"])).fetchall()
+        out = {}
+        for r in rows:
+            p = out.setdefault(r["paper_id"], {**service.paper(r["paper_id"]), "saved": False, "liked": False, "watchlist": False,
+                                               "is_read": False, "added_at": r["added_at"]})
+            p[r["kind"]] = True
+            p["is_read"] |= bool(r["is_read"])
+        return list(out.values())
 
     @app.put("/api/library/{paper_id}", tags=["profile"])
     def save(paper_id: PaperId, body: LibraryEntry, user: User, db: DB):
@@ -198,6 +236,17 @@ def create_app(db: Database | None = None, service=None, site=None) -> FastAPI:
     def unsave(paper_id: PaperId, user: User, db: DB):
         with db.app() as c:
             c.execute("DELETE FROM library WHERE user_id = ? AND paper_id = ?", (user["id"], paper_id))
+
+    @app.put("/api/marks/{kind}/{paper_id}", status_code=204, tags=["profile"])
+    def mark(kind: Literal["liked", "watchlist"], paper_id: PaperId, user: User, db: DB):
+        with db.app() as c:
+            c.execute("INSERT OR IGNORE INTO marks(user_id, paper_id, kind) VALUES (?, ?, ?)", (user["id"], paper_id, kind))
+            c.execute("DELETE FROM dismissed WHERE user_id = ? AND paper_id = ?", (user["id"], paper_id))
+
+    @app.delete("/api/marks/{kind}/{paper_id}", status_code=204, tags=["profile"])
+    def unmark(kind: Literal["liked", "watchlist"], paper_id: PaperId, user: User, db: DB):
+        with db.app() as c:
+            c.execute("DELETE FROM marks WHERE user_id = ? AND paper_id = ? AND kind = ?", (user["id"], paper_id, kind))
 
     @app.put("/api/dismissed/{paper_id}", status_code=204, tags=["profile"])
     def dismiss(paper_id: PaperId, user: User, db: DB):
@@ -214,6 +263,11 @@ def create_app(db: Database | None = None, service=None, site=None) -> FastAPI:
     @app.get("/api/topics", tags=["papers"])
     def topics(service: Service):
         return service.e.topics
+
+    @app.get("/api/topics/suggested", tags=["papers"])
+    def suggested(service: Service, text: Annotated[str, Query(max_length=500)] = ""):
+        """Topics that match a free description, for example a background."""
+        return service.suggest_topics(text)
 
     @app.get("/api/papers", tags=["papers"])
     def search(db: DB, service: Service, q: Annotated[str, Query(max_length=200)] = "",
@@ -273,45 +327,65 @@ def create_app(db: Database | None = None, service=None, site=None) -> FastAPI:
         """Hybrid list. A person without saved papers gets the cold-start list instead."""
         ctx = context(db, user)
         if not ctx["history"]:
-            return {"mode": "cold_start", "order": [], **service.cold_start(topic or ctx["topics"], k, ctx["dismissed"])}
-        return {"mode": "hybrid", **service.for_you(ctx["history"], k, diverse, topic, ctx["hidden"], user["dataset_row"], ctx["dismissed"])}
+            return {"mode": "cold_start", **service.cold_start(topic or ctx["topics"], k, ctx["dismissed"], ctx["about"], ctx["hidden"])}
+        found = service.for_you(ctx["history"], k, diverse, topic, ctx["hidden"], user["dataset_row"], ctx["dismissed"], ctx["topics"], ctx["about"])
+        return {"mode": "hybrid", "papers": simple(found["papers"])}
 
     @app.get("/api/recommendations/interests", tags=["recommendations"])
     def interests(user: User, db: DB, service: Service, k: Size = 10):
         ctx = context(db, user)
         try:
-            return service.by_interest(ctx["history"], " ".join(ctx["keywords"]), ctx["topics"], k, user["dataset_row"], ctx["dismissed"], ctx["hidden"])
+            found = service.by_interest(ctx["history"], ctx["about"], ctx["topics"], k, user["dataset_row"], ctx["dismissed"], ctx["hidden"])
+            return {"papers": simple(found["papers"])}
         except ValueError:
             raise HTTPException(409, "Save a paper, or add topics or keywords found in the papers, to get interest-based results.")
 
     @app.get("/api/recommendations/trending", tags=["recommendations"])
     def trending(user: User, db: DB, service: Service, k: Size = 10):
         ctx = context(db, user)
-        return service.trending(ctx["history"], k, 3, user["dataset_row"], ctx["dismissed"], ctx["hidden"])
+        found = service.trending(ctx["history"], k, 3, user["dataset_row"], ctx["dismissed"], ctx["hidden"])
+        return {"topics": [{"topic": t["topic"], "name": t["name"]} for t in found["topics"]], "papers": simple(found["papers"])}
 
     @app.get("/api/recommendations/discover", tags=["recommendations"])
     def discover(user: User, db: DB, service: Service):
         ctx = context(db, user)
         if not ctx["history"]:
             raise HTTPException(409, "Save at least one paper to discover topics near your interests.")
-        return service.discover(ctx["history"], 3, 3, user["dataset_row"], ctx["dismissed"], ctx["hidden"])
+        found = service.discover(ctx["history"], 3, 3, user["dataset_row"], ctx["dismissed"], ctx["hidden"])
+        return {"topics": [{**t, "papers": simple(t["papers"])} for t in found["topics"]]}
 
-    @app.get("/api/recommendations/compare", tags=["recommendations"])
-    def compare(user: User, db: DB, service: Service, k: Size = 10):
-        ctx = context(db, user)
-        if not ctx["history"]:
-            raise HTTPException(409, "Save at least one paper to compare the approaches.")
-        return service.compare(ctx["history"], k, user["dataset_row"], ctx["dismissed"])
+    # ------------------------------------------------------------ administrator
+    admin = APIRouter(prefix="/api/admin", tags=["administrator"], dependencies=[Depends(admin_only)])
 
-    # ------------------------------------------------------------ dashboard
-    @app.get("/api/dashboard", tags=["dashboard"])
-    def dashboard():
-        """Measured results only, read from the files written by the evaluation scripts."""
+    @admin.get("/dashboard")
+    def dashboard(db: DB):
+        """Measured results, read from the files written by the evaluation scripts, and how the application is used."""
         read = lambda n: json.loads((config.ROOT / "reports" / f"{n}.json").read_text(encoding="utf-8"))
-        return {"dataset": read("eda_summary"), "quality": read("system_quality"), "speed": read("system_speed"),
+        with db.app() as c:
+            real = "(SELECT id FROM users WHERE dataset_row IS NULL AND is_admin = 0)"     # totals only, never who did what
+            count = lambda sql: c.execute(sql).fetchone()[0]
+            usage = {"accounts": count(f"SELECT COUNT(*) FROM {real}"), "saved": count(f"SELECT COUNT(*) FROM library WHERE user_id IN {real}"),
+                     "liked": count(f"SELECT COUNT(*) FROM marks WHERE kind = 'liked' AND user_id IN {real}"),
+                     "watchlist": count(f"SELECT COUNT(*) FROM marks WHERE kind = 'watchlist' AND user_id IN {real}"),
+                     "dismissed": count(f"SELECT COUNT(*) FROM dismissed WHERE user_id IN {real}")}
+        return {"usage": usage, "dataset": read("eda_summary"), "quality": read("system_quality"), "speed": read("system_speed"),
                 "trends": read("strategy_trends"), "cold_start": read("strategy_coldstart"), "breadth": read("researcher_breadth")}
 
-    @app.get("/api/health", tags=["dashboard"])
+    @admin.get("/inspect/{key}")
+    def inspect(key: str, service: Service, diverse: bool = False):
+        """How the list of an anonymous dataset researcher is built. Real accounts cannot be inspected."""
+        if key not in DEMOS:
+            raise HTTPException(404, "Unknown demo profile.")
+        row, name = DEMOS[key]
+        history = service.e.x[row].indices
+        state = service.e.prepare(history, row)
+        return {"name": name, "detected": service.e.interests_of(state, 8),
+                "weights": dict(zip(COMPONENTS, state.weights.round(3).tolist())),
+                **service.for_you(history, 10, diverse, exclude_user=row), "compare": service.compare(history, 10, row)}
+
+    app.include_router(admin)
+
+    @app.get("/api/health", tags=["status"])
     def health(service: Service):
         return {"status": "ok", "papers": len(service.e.titles)}
 

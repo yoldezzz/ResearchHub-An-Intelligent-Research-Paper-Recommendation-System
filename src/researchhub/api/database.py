@@ -16,6 +16,10 @@ CREATE TABLE IF NOT EXISTS sessions(
 CREATE TABLE IF NOT EXISTS library(
   user_id INTEGER NOT NULL REFERENCES users ON DELETE CASCADE, paper_id INTEGER NOT NULL,
   is_read INTEGER NOT NULL DEFAULT 0, added_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(user_id, paper_id));
+CREATE TABLE IF NOT EXISTS marks(
+  user_id INTEGER NOT NULL REFERENCES users ON DELETE CASCADE, paper_id INTEGER NOT NULL,
+  kind TEXT NOT NULL CHECK(kind IN ('liked', 'watchlist')), added_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(user_id, paper_id, kind));
 CREATE TABLE IF NOT EXISTS dismissed(
   user_id INTEGER NOT NULL REFERENCES users ON DELETE CASCADE, paper_id INTEGER NOT NULL, PRIMARY KEY(user_id, paper_id));
 CREATE TABLE IF NOT EXISTS interests(
@@ -23,6 +27,9 @@ CREATE TABLE IF NOT EXISTS interests(
   kind TEXT NOT NULL CHECK(kind IN ('topic', 'hidden_topic', 'keyword')), value TEXT NOT NULL,
   PRIMARY KEY(user_id, kind, value));
 """
+
+# Columns added after the first version; existing accounts are kept
+NEW_COLUMNS = {"is_admin": "INTEGER NOT NULL DEFAULT 0", "onboarded": "INTEGER NOT NULL DEFAULT 0", "background": "TEXT NOT NULL DEFAULT ''"}
 
 CATALOG_SCHEMA = """
 CREATE TABLE papers(id INTEGER PRIMARY KEY, title TEXT NOT NULL, abstract TEXT NOT NULL, topic INTEGER NOT NULL,
@@ -42,6 +49,10 @@ class Database:
         Path(folder).mkdir(parents=True, exist_ok=True)
         with self.app() as c:
             c.executescript(APP_SCHEMA)
+            have = {r["name"] for r in c.execute("PRAGMA table_info(users)")}
+            for name, kind in NEW_COLUMNS.items():
+                if name not in have:
+                    c.execute(f"ALTER TABLE users ADD COLUMN {name} {kind}")
 
     @contextmanager
     def app(self):

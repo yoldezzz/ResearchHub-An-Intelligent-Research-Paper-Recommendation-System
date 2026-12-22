@@ -1,4 +1,5 @@
 import sqlite3
+import sys
 
 import pytest
 from scipy import sparse
@@ -59,7 +60,7 @@ def test_expired_session_is_refused(api):
 
 def test_private_routes_need_login(api):
     for path in ("profile", "library", "recommendations/for-you", "recommendations/interests", "recommendations/trending",
-                 "recommendations/discover", "recommendations/compare"):
+                 "recommendations/discover", "admin/dashboard", "admin/inspect/recsys"):
         assert api.get(f"/api/{path}").status_code == 401, path
 
 
@@ -76,7 +77,8 @@ def test_new_user_journey(api):
         assert api.put(f"/api/library/{p['id']}", headers=h, json={"is_read": True}).status_code == 200
     r = get("recommendations/for-you").json()
     ids = {p["id"] for p in r["papers"]}
-    assert r["mode"] == "hybrid" and len(ids) == 10 and not ids & {p["id"] for p in cold[:3]} and len(r["order"]) == 4
+    assert r["mode"] == "hybrid" and len(ids) == 10 and not ids & {p["id"] for p in cold[:3]}
+    assert "order" not in r and not any("score" in p or "parts" in p for p in r["papers"])   # details are for the administrator
     assert all(p["reasons"] for p in r["papers"])
     first = r["papers"][0]["id"]
     assert api.put(f"/api/dismissed/{first}", headers=h).status_code == 204
@@ -106,7 +108,7 @@ def test_demo_profiles_are_private_copies(api):
     lib = api.get("/api/library", headers=h1).json()
     api.delete(f"/api/library/{lib[0]['id']}", headers=h1)
     assert len(api.get("/api/library", headers=h2).json()) == len(lib) == len(api.get("/api/library", headers=h1).json()) + 1
-    for path in ("compare", "discover", "trending"):
+    for path in ("discover", "trending"):
         assert api.get(f"/api/recommendations/{path}", headers=h1).status_code == 200, path
     assert api.post("/api/auth/demo/unknown").status_code == 404
 
@@ -140,8 +142,28 @@ def test_bad_ids_are_refused(api):
     assert api.put("/api/interests", headers=h, json={"topics": [60]}).status_code == 422
 
 
-def test_dashboard_reports_measured_results(api):
-    d = api.get("/api/dashboard").json()
+def test_only_the_administrator_sees_the_details(api):
+    sys.path.insert(0, str(config.ROOT / "scripts"))
+    from create_admin import set_admin
+    reader = account(api, "ivan")
+    demo = {"Authorization": "Bearer " + api.post("/api/auth/demo/recsys").json()["token"]}
+    for path in ("admin/dashboard", "admin/inspect/recsys"):
+        assert api.get(f"/api/{path}", headers=reader).status_code == api.get(f"/api/{path}", headers=demo).status_code == 403
+    sneaky = {"username": "judy", "password": "correct horse", "display_name": "J", "is_admin": True}
+    h = {"Authorization": "Bearer " + api.post("/api/auth/register", json=sneaky).json()["token"]}
+    assert api.get("/api/admin/dashboard", headers=h).status_code == 403
+    with pytest.raises(ValueError):
+        set_admin(api.db, "ivan", "correct horse")          # a reader account is never promoted
+    set_admin(api.db, "boss", "correct horse")
+    login = lambda: {"Authorization": "Bearer " + api.post("/api/auth/login", json={"username": "boss", "password": "correct horse"}).json()["token"]}
+    h = login()
+    assert api.get("/api/profile", headers=h).json()["is_admin"]
+    d = api.get("/api/admin/inspect/recsys", headers=h).json()
+    assert len(d["papers"]) == 10 and len(d["order"]) == 4 and set(d["compare"]["lists"]) == {"content", "collaborative", "hybrid"}
+    assert all(abs(p["score"] - sum(p["parts"].values())) < 0.01 for p in d["papers"])
+    assert api.get("/api/admin/inspect/ivan", headers=h).status_code == 404
+    d = api.get("/api/admin/dashboard", headers=h).json()
+    assert d["usage"]["accounts"] >= 2
     assert d["quality"]["hybrid_adaptive"]["ndcg"] > d["quality"]["als"]["ndcg"] > 0.2
     assert d["dataset"]["papers"] == 16980 and api.get("/api/health").json()["status"] == "ok"
 
@@ -155,3 +177,63 @@ def test_site_can_be_built_while_the_server_runs(tmp_path):
     (tmp_path / "dist" / "index.html").write_text("<title>ResearchHub</title>")
     r = client.get("/")
     assert r.status_code == 200 and "ResearchHub" in r.text
+
+
+def test_first_visit_asks_for_topics_and_uses_the_background(api):
+    h = account(api, "kate")
+    get = lambda p, **q: api.get(f"/api/{p}", headers=h, params=q).json()
+    assert get("profile")["needs_welcome"]
+    assert api.put("/api/welcome", headers=h, json={"topics": []}).status_code == 422
+    plain = {p["id"] for p in get("recommendations/for-you")["papers"]}
+    text = "Senior business student working on collaborative filtering"
+    assert api.put("/api/welcome", headers=h, json={"topics": [39], "background": text}).status_code == 204
+    p = get("profile")
+    assert not p["needs_welcome"] and p["interests"]["topics"] == [39] and p["interests"]["background"] == text
+    r = get("recommendations/for-you")["papers"]
+    assert len({x["id"] for x in r}) == 10 and {x["topic_id"] for x in r} == {39} and {x["id"] for x in r} != plain
+    reasons = " ".join(q["text"] for x in r for q in x["reasons"])
+    assert "background: collaborative filtering" in reasons and "student" not in reasons
+    names = {t["topic"]: t["name"] for t in get("topics")}
+    assert "Recommender Systems" in {names[t] for t in get("topics/suggested", text=text)}
+    assert get("topics/suggested", text="I am a student") == get("topics/suggested", text="zzqqx") == []
+
+
+def test_likes_and_watchlist_shape_the_recommendations(api):
+    h = account(api, "liam")
+    get = lambda p, **q: api.get(f"/api/{p}", headers=h, params=q).json()
+    found = [p["id"] for p in get("papers", q="wireless sensor networks")["papers"][:4]]
+    api.put(f"/api/marks/liked/{found[0]}", headers=h), api.put(f"/api/marks/liked/{found[1]}", headers=h)
+    for p in found[1:]:
+        assert api.put(f"/api/marks/watchlist/{p}", headers=h).status_code == 204
+    r = get("recommendations/for-you")
+    assert r["mode"] == "hybrid" and not {p["id"] for p in r["papers"]} & set(found)
+    assert sum(p["topic"] == "Wireless Networks" for p in r["papers"]) >= 5
+    lib = {p["id"]: p for p in get("library")}
+    assert set(lib) == set(found) and lib[found[1]]["liked"] and lib[found[1]]["watchlist"] and not lib[found[0]]["saved"]
+    api.delete(f"/api/marks/liked/{found[0]}", headers=h)
+    assert len(get("library")) == 3
+    assert api.put("/api/marks/other/3", headers=h).status_code == 422
+
+
+def test_following_a_new_topic_is_visible_but_does_not_take_over(api):
+    h = {"Authorization": "Bearer " + api.post("/api/auth/demo/recsys").json()["token"]}
+    get = lambda: [p for p in api.get("/api/recommendations/for-you", headers=h, params={}).json()["papers"]]
+    before = get()
+    other = next(t["topic"] for t in api.get("/api/topics").json() if t["name"] == "Neural Coding")
+    api.put("/api/interests", headers=h, json={"topics": [other]})
+    after = get()
+    count = lambda rows: sum(p["topic_id"] == other for p in rows)
+    assert count(before) == 0 and count(after) == 2 and len({p["id"] for p in after}) == 10
+    assert all(any(q["rule"] == "chosen_topic" for q in p["reasons"]) for p in after if p["topic_id"] == other)
+
+
+def test_accounts_of_the_first_version_are_kept(tmp_path):
+    old = sqlite3.connect(tmp_path / "app.db")
+    old.executescript("CREATE TABLE users(id INTEGER PRIMARY KEY, username TEXT, display_name TEXT, password_hash TEXT, dataset_row INTEGER,"
+                      "created_at TEXT); INSERT INTO users(username, display_name, password_hash) VALUES ('old', 'Old', 'x');")
+    old.close()
+    db = Database(tmp_path, DIR / "catalog.db")
+    Database(tmp_path, DIR / "catalog.db")        # opening twice is harmless
+    with db.app() as c:
+        assert dict(c.execute("SELECT username, is_admin, onboarded, background FROM users").fetchone()) == {
+            "username": "old", "is_admin": 0, "onboarded": 0, "background": ""}

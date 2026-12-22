@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .engine import PEOPLE, TEXT, Engine, Recommendation, State
+from .engine import PEOPLE, PREFERENCE, TEXT, Engine, Recommendation, State
 
 MIN_NEIGHBOURS = 2      # similar researchers who saved the paper
 MIN_TOGETHER = 2        # researchers who saved both papers
@@ -39,7 +39,7 @@ def explain(engine: Engine, state: State, rec: Recommendation, supporting: bool 
     n = int(engine.x[state.neighbours][:, [p]].sum()) if len(state.neighbours) else 0
     if n >= MIN_NEIGHBOURS and parts["user_knn"] > 0:
         out.append(Reason("similar_researchers", "model",
-                          f"{n} of the {len(state.neighbours)} researchers with the most similar libraries saved it.",
+                          f"{n} of the {len(state.neighbours)} researchers most like you saved it.",
                           parts["user_knn"], []))
 
     # Exact for matrix factorization: score = sum over saved papers of (their effect . this paper)
@@ -47,7 +47,7 @@ def explain(engine: Engine, state: State, rec: Recommendation, supporting: bool 
     top = [int(h[j]) for j in np.argsort(-effect)[:2] if effect[j] > 0.15 * max(effect.sum(), 1e-9)]
     if top and parts["als"] > 0:
         out.append(Reason("reading_pattern", "model",
-                          f"Reading patterns across all researchers link it to {_quote(engine, top)}, which you saved.",
+                          f"Suggested because of {_quote(engine, top)} in your lists.",
                           parts["als"], top))
 
     together = np.asarray(engine.by_paper[h] @ engine.by_paper[[p]].T.astype(np.float32).toarray()).ravel()
@@ -69,6 +69,12 @@ def explain(engine: Engine, state: State, rec: Recommendation, supporting: bool 
         out.append(Reason("close_meaning", "model",
                           f"Its abstract is close in meaning to {_quote(engine, [h[sim.argmax()]])}.",
                           parts["minilm"], [int(h[sim.argmax()])]))
+    if engine.topic[p] in state.topics:
+        out.append(Reason("chosen_topic", "model", f"You chose the topic {engine.topics[engine.topic[p]]['name']}.", PREFERENCE, []))
+    words = engine.shared_words(state.about, p) if state.about is not None else []
+    if words:
+        out.append(Reason("about_you", "model", f"It matches your keywords or background: {', '.join(words[:4])}.",
+                          parts["preferences"] - PREFERENCE * (engine.topic[p] in state.topics), []))
     out.sort(key=lambda r: -r.strength)
 
     if supporting:
@@ -93,16 +99,18 @@ def explain_order(recs: list[Recommendation]) -> list[str]:
     """Why is each paper placed above the next one? Exact, because the score is a sum of parts."""
     lines = []
     for i, (a, b) in enumerate(zip(recs, recs[1:]), 1):
-        people = sum(a.parts[c] - b.parts[c] for c in PEOPLE)
-        text = sum(a.parts[c] - b.parts[c] for c in TEXT)
+        gain = lambda names: sum(a.parts.get(c, 0) - b.parts.get(c, 0) for c in names)
         gap = a.score - b.score
-        names = (("what similar researchers saved", people), ("similarity of the text to your papers", text))
-        (win, w), (other, o) = sorted(names, key=lambda t: -t[1])
+        names = [("what similar researchers saved", gain(PEOPLE)), ("similarity of the text to your papers", gain(TEXT))]
+        if gain(("preferences",)):
+            names.append(("your chosen topics and background", gain(("preferences",))))
+        names.sort(key=lambda t: -t[1])
+        (win, w), (other, o) = names[0], names[-1]
         if gap < 0.02 * abs(a.score):
             s = f"#{i} and #{i + 1} are almost tied ({a.score:.2f} vs {b.score:.2f})."
         elif o < 0:
             s = f"#{i} is above #{i + 1} because of {win} (+{w:.2f}), although it is weaker on {other} ({o:.2f})."
         else:
-            s = f"#{i} is above #{i + 1} on both signals, mainly {win} (+{w:.2f}; the other: +{o:.2f})."
+            s = f"#{i} is above #{i + 1} on {'both signals' if len(names) == 2 else 'every signal'}, mainly {win} (+{w:.2f}; {other}: +{o:.2f})."
         lines.append(s)
     return lines

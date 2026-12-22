@@ -51,20 +51,23 @@ run and to test, and the boundaries allow them to be separated later.
 |---|---|
 | `POST /api/auth/register`, `login`, `logout` | Accounts |
 | `POST /api/auth/demo/{key}` | Private copy of one of five real, anonymous dataset researchers |
-| `GET /api/profile`, `PUT /api/interests` | Detected interests; chosen topics, hidden topics, keywords |
+| `GET /api/profile`, `PUT /api/interests` | Learned interests; chosen topics, hidden topics, keywords, background |
+| `PUT /api/welcome`, `GET /api/topics/suggested` | First visit: required topics, optional background, topics suggested from it |
 | `GET/PUT/DELETE /api/library/{id}` | Saved and read papers |
+| `PUT/DELETE /api/marks/liked/{id}`, `.../watchlist/{id}` | Likes and watchlist |
 | `PUT /api/dismissed/{id}` | "Not interested" |
 | `GET /api/papers`, `GET /api/papers/{id}` | Search with filters (title, topic, field, tag) and paper page |
 | `GET /api/recommendations/for-you` | Hybrid list with reasons; options for diversity and topics; cold start if nothing is saved |
 | `.../interests`, `/trending`, `/discover` | Other strategies |
-| `.../compare` | Content, collaborative and hybrid lists side by side |
-| `GET /api/dashboard` | Measured results only, read from `reports/` |
+| `GET /api/admin/dashboard` | Administrator: measured results from `reports/`, totals of use |
+| `GET /api/admin/inspect/{key}` | Administrator: scores, weights, order and the three approaches, for a dataset researcher |
 
 Filtering by author is not offered because the dataset has no authors.
 
 ## Security
 
 - Passwords are hashed with scrypt and a random salt. Login tokens are random, expire after 7 days, and only their hash is stored.
+- Administrator routes answer 403 to everyone else. The account is created only from the command line (`scripts/create_admin.py`).
 - Every private route checks the token and uses only that person's rows. Database queries use parameters.
 - Not included, needed before a public launch: HTTPS, limits on login attempts, password reset.
 
@@ -85,4 +88,4 @@ then a few seconds.
 ## Tests
 
 `tests/test_api.py` covers the journey of a new user, separation between users, expired logins, password storage,
-hostile search text, invalid ids and demo profiles.
+hostile search text, invalid ids, demo profiles, administrator access, likes, watchlist, background and followed topics.

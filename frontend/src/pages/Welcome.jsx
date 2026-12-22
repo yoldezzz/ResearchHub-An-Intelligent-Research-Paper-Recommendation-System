@@ -20,7 +20,7 @@ export default function Welcome() {
   const submit = (e) => {
     e.preventDefault();
     const body = Object.fromEntries(new FormData(e.target));
-    run(`auth/${mode}`, body, mode === "register" ? "/interests" : "/");
+    run(`auth/${mode}`, body, "/");
   };
   return (
     <div className="welcome">
@@ -28,7 +28,7 @@ export default function Welcome() {
       <main>
         <section>
           <h1>Find your next paper, and know why it was chosen.</h1>
-          <p className="lead">ResearchHub learns from what you save and what similar researchers read, across 16,980 scientific papers. Every suggestion comes with its reasons.</p>
+          <p className="lead">Tell us what you study. ResearchHub learns from what you save and like, and gives a reason for every suggestion.</p>
           <h2>Look around as a real researcher</h2>
           <p>Each demo opens a private copy of an anonymous reading list from the CiteULike dataset.</p>
           <div className="demos">{demos.map((d) => <button key={d.key} className="btn" disabled={busy} onClick={() => run(`auth/demo/${d.key}`, undefined, "/")}>{d.name.replace(" researcher", "")}</button>)}</div>

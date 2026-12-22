@@ -16,6 +16,15 @@ def test_popular_in_topics_alternates():
     assert got.tolist() == [1, 4, 2, 3]
 
 
+def test_places_go_to_followed_topics_that_are_missing():
+    topic = np.array([0, 0, 0, 1, 1, 2])
+    best_first = np.array([0, 1, 2, 3, 4, 5])
+    ranked, extra = st.keep_places(best_first[:3], best_first, topic, [0, 1, 2])
+    assert ranked.tolist() == [0, 3, 5] and extra == [3, 5]                    # one paper for each missing topic
+    assert st.keep_places(best_first[:3], best_first, topic, [1])[0].tolist() == [0, 3, 4]
+    assert st.keep_places(best_first[:3], best_first, topic, [0])[0].tolist() == [0, 1, 2]
+
+
 def test_momentum_finds_real_growth_only():
     counts = np.full((40, 5), 100)
     counts[-4:, 0] += 60

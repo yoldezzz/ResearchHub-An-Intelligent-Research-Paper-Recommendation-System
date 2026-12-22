@@ -13,11 +13,13 @@ Explanations use rules, not a language model, so they cannot invent facts.
 
 | Rule | Condition | Sentence | Basis |
 |---|---|---|---|
-| Reading pattern | A saved paper gives over 15% of the matrix factorization score | "Reading patterns across all researchers link it to X, which you saved." | Matrix factorization |
-| Similar researchers | At least 2 of the 50 nearest researchers saved it | "7 of the 50 researchers with the most similar libraries saved it." | User KNN |
+| Reading pattern | A saved paper gives over 15% of the matrix factorization score | "Suggested because of X in your lists." | Matrix factorization |
+| Similar researchers | At least 2 of the 50 nearest researchers saved it | "7 of the 50 researchers most like you saved it." | User KNN |
 | Saved together | At least 2 researchers saved both | "4 researchers saved it together with X." | Item KNN |
 | Shared terms | At least 2 informative terms in common | "It shares key terms with your papers: multilevel, latent..." | TF-IDF |
 | Close meaning | Embedding similarity of at least 0.35 | "Its abstract is close in meaning to X." | MiniLM |
+| Chosen topic | The reader follows the topic | "You chose the topic Machine Learning." | Declared preference |
+| Keywords or background | Words in common with what the reader wrote | "It matches your keywords or background: text mining." | Declared preference |
 | Topic | Always | "Topic: Statistics & Econometrics, like 6 of your 13 papers." | Supporting fact |
 | Citation | A citation links it to a saved paper | "A citation links it to X." | Supporting fact |
 

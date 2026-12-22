@@ -1,6 +1,6 @@
 """Experiments for the advanced strategies.
 
-Usage: python scripts/evaluate_strategies.py {diversity,coldstart,trends,discovery}
+Usage: python scripts/evaluate_strategies.py {diversity,coldstart,preferences,places,trends,discovery}
 """
 import json
 import sys
@@ -94,6 +94,68 @@ def coldstart(n_new=500):
         rows[name] = {k: round(float(m[k].mean()), 4) for k in ("ndcg", "recall", "precision", "mrr")}
         rows[name]["with_a_hit"] = round(float((m["precision"] > 0).mean()), 3)
     save("coldstart", {"new_researchers": n_new, "results": rows})
+
+
+def preferences(n_new=500):
+    """How much should the topics chosen at sign-up count, once some papers are saved?
+    The strength is chosen on half of the new researchers and measured on the other half."""
+    from researchhub.engine import Engine
+    known, test, topic = load("train") + load("val"), load("test"), topic_table().topic.to_numpy()
+    rng = np.random.default_rng(config.SEED)
+    new = np.sort(rng.choice(known.shape[0], n_new, replace=False))      # the same people as in coldstart()
+    engine = Engine(known[np.setdiff1d(np.arange(known.shape[0]), new)], "coldstart")
+    strengths, sizes = [0, 0.5, 1, 1.5, 2, 3, 4], [1, 3, 5, 10]
+    score = np.full((len(sizes), len(strengths), n_new), np.nan)
+    for i, u in enumerate(new):
+        h = rng.permutation(known[u].indices)
+        t, c = np.unique(topic[h], return_counts=True)
+        chosen = np.isin(topic, t[np.argsort(-c, kind="stable")[:3]])    # stands for the topics the person would tick
+        for a, n in enumerate(sizes):
+            if len(h) <= n:
+                continue
+            s = engine.prepare(h[:n])
+            ranked = np.array([np.argsort(-np.where(s.blocked, -np.inf, s.total + b * chosen), kind="stable")[:10] for b in strengths])
+            score[a, :, i] = ranking_metrics(ranked, test[np.full(len(strengths), u)])["ndcg"]
+    tune = rng.permutation(n_new) < n_new // 2
+    out = {}
+    for a, n in enumerate(sizes):
+        val, final = np.nanmean(score[a][:, tune], 1), score[a][:, ~tune]
+        b = int(np.argmax(val))
+        d = (final[b] - final[0])[~np.isnan(final[0])]
+        boot = rng.choice(d, (4000, len(d))).mean(1)
+        out[n] = {"tuning_ndcg": dict(zip(map(str, strengths), val.round(4).tolist())), "chosen": strengths[b], "people": len(d),
+                  "without": round(float(np.nanmean(final[0])), 4), "with": round(float(np.nanmean(final[b])), 4),
+                  "gain_95%": np.percentile(boot, [2.5, 97.5]).round(4).tolist(),
+                  "all_final": dict(zip(map(str, strengths), np.nanmean(final, 1).round(4).tolist()))}
+    save("preferences", {"saved_papers": out})
+
+
+def places(n_new=500):
+    """What do the two places kept for followed topics cost? Same new researchers as in coldstart()."""
+    from researchhub.engine import PREFERENCE, Engine
+    known, test, topic = load("train") + load("val"), load("test"), topic_table().topic.to_numpy()
+    rng = np.random.default_rng(config.SEED)
+    new = np.sort(rng.choice(known.shape[0], n_new, replace=False))
+    engine = Engine(known[np.setdiff1d(np.arange(known.shape[0]), new)], "coldstart")
+    out = {}
+    for n in (3, 10):
+        users, base, kept, changed = [], [], [], 0
+        for u in new:
+            h = rng.permutation(known[u].indices)
+            if len(h) <= n:
+                continue
+            t, c = np.unique(topic[h], return_counts=True)
+            chosen = t[np.argsort(-c, kind="stable")[:3]]
+            s = engine.prepare(h[:n], topics=chosen)
+            r = np.argsort(-np.where(s.blocked, -np.inf, s.total), kind="stable")[:2000]
+            new_list, extra = st.keep_places(r[:10], r, topic, chosen)
+            users.append(u), base.append(r[:10]), kept.append(new_list)
+            changed += bool(extra)
+        a, b = (ranking_metrics(np.array(x), test[users])["ndcg"] for x in (base, kept))
+        boot = rng.choice(b - a, (4000, len(a))).mean(1)
+        out[n] = {"people": len(users), "lists_changed_%": round(100 * changed / len(users), 1), "without": round(float(a.mean()), 4),
+                  "with": round(float(b.mean()), 4), "difference_95%": np.percentile(boot, [2.5, 97.5]).round(4).tolist()}
+    save("places", {"strength": PREFERENCE, "saved_papers": out})
 
 
 def trends(bins=40, holdout=8):

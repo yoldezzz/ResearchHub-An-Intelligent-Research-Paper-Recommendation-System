@@ -12,7 +12,7 @@ const num = (n) => n.toLocaleString("en");
 const pct = (v) => `${(100 * v).toFixed(1)}%`;
 
 export default function Results() {
-  const data = useLoad(() => api("dashboard"), []);
+  const data = useLoad(() => api("admin/dashboard"), []);
   const [metric, setMetric] = useState("ndcg");
   const [, , about] = METRICS.find(([k]) => k === metric);
   return (<>
@@ -24,6 +24,9 @@ export default function Results() {
       return <>
         <dl className="tiles"><div><dt>Researchers</dt><dd>{num(d.dataset.users)}</dd></div><div><dt>Papers</dt><dd>{num(d.dataset.papers)}</dd></div>
           <div><dt>Bookmarks</dt><dd>{num(d.dataset.bookmarks)}</dd></div><div><dt>Hybrid gain over the best single model</dt><dd>+{(100 * (best / second - 1)).toFixed(1)}%</dd></div></dl>
+        <section className="group"><h2>Use of the website</h2><p>Totals for readers. Demo profiles are not counted, and individual activity is never shown.</p>
+          <dl className="tiles">{[["accounts", "Accounts"], ["saved", "Papers saved"], ["liked", "Likes"], ["watchlist", "On watchlists"], ["dismissed", "Not interested"]].map(([k, l]) =>
+            <div key={k}><dt>{l}</dt><dd>{num(d.usage[k])}</dd></div>)}</dl></section>
         <section className="group"><h2>Models compared</h2>
           <div className="segmented" role="group" aria-label="Measure">{METRICS.map(([k, l]) => <button key={k} aria-pressed={metric === k} onClick={() => setMetric(k)}>{l}</button>)}</div>
           <p>{about}</p><Bars rows={rows} highlight="hybrid_adaptive" format={metric === "coverage" ? pct : (v) => v.toFixed(metric === "novelty_bits" ? 2 : 3)} /></section>

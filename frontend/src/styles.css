@@ -40,6 +40,10 @@ nav[aria-label="Main"] a.active { background: var(--tint); color: var(--accent);
 select, input:not([type="checkbox"]) { background: var(--surface); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.5rem 0.7rem; min-width: 0; }
 select { max-width: 15rem; } input[type="checkbox"] { accent-color: var(--accent); width: 1.05rem; height: 1.05rem; margin: 0; }
 .switch { display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.9375rem; color: var(--soft); }
+textarea { width: 100%; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.6rem 0.7rem; resize: vertical; }
+.background { max-width: 44rem; margin-bottom: 0.75rem; } .background .tags { align-items: center; font-size: 0.875rem; color: var(--soft); }
+.start { max-width: 62rem; margin: auto; padding: 3rem clamp(1rem, 4vw, 3rem) 0; } .start .topic-picker { margin-top: 1rem; }
+.start-bar { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.9rem 0; background: var(--bg); border-top: 1px solid var(--line); } .start-bar .link { margin-right: auto; } .start-bar .error { width: 100%; } .start-bar span { font-size: 0.9375rem; color: var(--soft); }
 .search { display: flex; gap: 0.6rem; margin-bottom: 1rem; } .search input { flex: 1; } .search .tag { flex: 0 1 10rem; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 2.35rem; padding: 0.35rem 0.85rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--surface); font-size: 0.9375rem; font-weight: 500; text-decoration: none; cursor: pointer; white-space: nowrap; }
@@ -90,7 +94,7 @@ select { max-width: 15rem; } input[type="checkbox"] { accent-color: var(--accent
 
 .compare { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin-top: 1.75rem; } .compare section > p { font-size: 0.875rem; color: var(--soft); min-height: 2.8rem; } .compare ol { padding-left: 1.4rem; margin-top: 0.75rem; } .compare li { padding: 0.6rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; } .compare li::marker { color: var(--soft); font-size: 0.875rem; } .compare li a, .titles a { font: 500 1.0625rem/1.35 var(--serif); text-decoration: none; } .compare li a:hover, .titles a:hover { text-decoration: underline; } .compare small { display: block; } .compare small b { color: var(--accent); font-weight: 600; }
 .paper-page { display: grid; gap: 1rem; } .paper-page h1 { font-size: 2rem; max-width: 46rem; overflow-wrap: anywhere; } .paper-page h2 { margin-top: 0.75rem; } .abstract { font: 400 1.125rem/1.65 var(--serif); max-width: 44rem; overflow-wrap: anywhere; } .paper-page .tags { margin: 0; }
-.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem 2.5rem; } .titles { list-style: none; margin-top: 0.4rem; } .titles li { padding: 0.6rem 0; border-top: 1px solid var(--line); } .titles small { display: block; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem 2.5rem; } .columns h2 + .bars { margin-top: 0.75rem; } .titles { list-style: none; margin-top: 0.4rem; } .titles li { padding: 0.6rem 0; border-top: 1px solid var(--line); } .titles small { display: block; }
 
 .welcome { max-width: 72rem; margin: auto; padding: 1.5rem clamp(1rem, 4vw, 3rem) 4rem; } .welcome header { display: flex; justify-content: space-between; align-items: center; } .welcome .wordmark { padding: 0; }
 .welcome main { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(18rem, 1fr); gap: 3rem clamp(2rem, 7vw, 6rem); align-items: center; padding-top: clamp(2rem, 9vh, 6rem); }

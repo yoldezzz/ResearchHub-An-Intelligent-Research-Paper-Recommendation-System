@@ -1,0 +1,25 @@
+{
+  "strength": 1.0,
+  "saved_papers": {
+    "3": {
+      "people": 500,
+      "lists_changed_%": 73.6,
+      "without": 0.1085,
+      "with": 0.1047,
+      "difference_95%": [
+        -0.0069,
+        -0.001
+      ]
+    },
+    "10": {
+      "people": 371,
+      "lists_changed_%": 69.8,
+      "without": 0.1522,
+      "with": 0.1491,
+      "difference_95%": [
+        -0.0062,
+        0.0
+      ]
+    }
+  }
+}

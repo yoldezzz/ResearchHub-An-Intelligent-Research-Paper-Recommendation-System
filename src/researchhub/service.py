@@ -1,5 +1,6 @@
 """One entry point for the application: every recommendation strategy, with its explanation."""
 import json
+from itertools import zip_longest
 
 import numpy as np
 
@@ -8,6 +9,7 @@ from .engine import TEXT, COMPONENTS, Engine
 from .explain import explain, explain_order
 
 DIVERSITY = 0.6        # chosen on validation: scripts/evaluate_strategies.py diversity
+FOLLOWED_PLACES = 2    # places kept for followed topics, so that following a new topic is always visible
 RECENT_SLICES = 4      # out of 40: the newest tenth of the papers
 
 
@@ -48,17 +50,26 @@ class Recommender:
         return r[~state.blocked[r]]
 
     # -------------------------------------------------------------- strategies
-    def for_you(self, history, k=10, diverse=False, only_topics=(), hide_topics=(), exclude_user=None, dismissed=()):
-        """Hybrid list, optionally diversified and filtered by the researcher."""
-        s = self.e.prepare(history, exclude_user, dismissed)
-        ranked = self._full_ranking(s) if len(only_topics) or len(hide_topics) else self.e.ranking(s)
+    def for_you(self, history, k=10, diverse=False, only_topics=(), hide_topics=(), exclude_user=None, dismissed=(), topics=(), about=""):
+        """Hybrid list, optionally diversified and filtered by the researcher.
+        topics, about: declared preferences; they raise the score of matching papers a little."""
+        s = self.e.prepare(history, exclude_user, dismissed, topics, about)
+        ranked = self._full_ranking(s) if len(only_topics) or len(hide_topics) or s.preference is not None else self.e.ranking(s)
         ranked = self._allowed(ranked, only_topics, hide_topics)
+        candidates = ranked
         if diverse and len(ranked) > k:
             top = ranked[:100]
             ranked = top[st.mmr(s.total[top], self.e.emb[top], k, DIVERSITY)]
         ranked = ranked[:k]
+        extra = []
+        if len(topics) and not len(only_topics) and k >= 5:
+            ranked, extra = st.keep_places(ranked, candidates, self.e.topic, topics, FOLLOWED_PLACES)
         order = [] if diverse else explain_order([self.e.detail(s, p) for p in ranked[:5]])
-        return {"papers": self._explained(s, ranked), "order": order}
+        rows = self._explained(s, ranked)
+        for row in rows:
+            if row["id"] in extra:          # say first why it is really here
+                row["reasons"].sort(key=lambda r: r["rule"] != "chosen_topic")
+        return {"papers": rows, "order": order}
 
     def by_interest(self, history=(), keywords="", topics=(), k=10, exclude_user=None, dismissed=(), hide_topics=()):
         """4.1: only what the text says. The researcher can add keywords and topics to the profile."""
@@ -71,8 +82,7 @@ class Recommender:
             blocked = state.blocked
         blocked = blocked | np.isin(e.topic, list(hide_topics))
         blocked[np.asarray(dismissed, dtype=int)] = True
-        q = e.vectorizer.transform([keywords]) if keywords.strip() else None
-        match = (q @ e.by_term).toarray().ravel() if q is not None and q.nnz else None
+        q, match = e.match_text(keywords)
         if match is not None:
             score += 2 * match / match.std()
         if len(topics):
@@ -82,9 +92,8 @@ class Recommender:
         ranked = np.argsort(-np.where(blocked, -np.inf, score), kind="stable")[:k]
         out = self._explained(state, ranked) if state else [{**self.paper(p), "reasons": []} for p in ranked]
         for row in out:
-            words = [e.terms[i] for i in q.multiply(e.features[row["id"]]).tocsr().indices] if match is not None else []
-            words = [w for w in words if not any(w != o and w in o.split() for o in words)]  # keep the phrase only
-            extra = [{"rule": "keywords", "kind": "model", "papers": [], "text": f"It contains your keywords: {', '.join(words)}."}] if words else []
+            words = e.shared_words(q, row["id"]) if match is not None else []
+            extra = [{"rule": "keywords", "kind": "model", "papers": [], "text": f"It matches your keywords or background: {', '.join(words[:4])}."}] if words else []
             if row["topic_id"] in topics:
                 extra.append({"rule": "chosen_topic", "kind": "model", "papers": [], "text": f"You chose the topic {row['topic']}."})
             text_rules = [r for r in row["reasons"] if r["rule"] in ("shared_terms", "close_meaning") or r["kind"] == "supporting"]
@@ -106,7 +115,7 @@ class Recommender:
         rows = self._explained(s, [p for p, _ in picks]) if s else [{**self.paper(p), "reasons": []} for p, _ in picks]
         for row, (_, t) in zip(rows, picks):
             row["reasons"].insert(0, {"rule": "trend", "kind": "model", "papers": [], "text":
-                f"{t['name']} is growing: from {t['before_%']}% to {t['recent_%']}% of the papers added to CiteULike."})
+                f"{t['name']} is attracting more and more readers."})
         return {"topics": rising, "papers": rows}
 
     def discover(self, history, n_topics=3, per_topic=3, exclude_user=None, dismissed=(), hide_topics=()):
@@ -140,21 +149,43 @@ class Recommender:
         out = {}
         for name, used in parts.items():
             w = s.weights if name == "hybrid" else np.isin(COMPONENTS, used).astype(float)
-            value = np.where(s.blocked, -np.inf, w @ s.scores)
+            value = np.where(s.blocked, -np.inf, w @ s.scores)   # declared preferences are left out: only the methods differ
             out[name] = [self.paper(p) for p in np.argsort(-value, kind="stable")[:k]]
         ids = {n: {p["id"] for p in rows} for n, rows in out.items()}
         return {"lists": out, "shared_content_collaborative": len(ids["content"] & ids["collaborative"]),
                 "hybrid_from_content": len(ids["hybrid"] & ids["content"]),
                 "hybrid_from_collaborative": len(ids["hybrid"] & ids["collaborative"])}
 
-    def cold_start(self, topics=(), k=10, dismissed=()):
-        """4.4: nothing saved yet. Popular papers, inside the chosen topics if there are any."""
+    def suggest_topics(self, text, n=6):
+        """Topics whose papers best match a free description of the person."""
+        _, match = self.e.match_text(text)
+        if match is None:
+            return []
+        best = [np.sort(match[self.e.topic == t])[-20:].mean() for t in range(len(self.e.topics))]
+        return [int(t) for t in np.argsort(best)[::-1][:n] if best[t] > 0.3 * max(best)]
+
+    def cold_start(self, topics=(), k=10, dismissed=(), about="", hide_topics=()):
+        """4.4: nothing saved yet. Popular papers, inside the chosen topics if there are any.
+        With a background or keywords, every second paper is the best match of that text instead."""
         e = self.e
         ids = (st.popular_in_topics(e.popularity, e.topic, topics, dismissed, k) if len(topics)
                else st.popular(e.popularity, dismissed, k))
+        ids = ids[~np.isin(e.topic[ids], list(hide_topics))]
+        query, match = e.match_text(about)
+        by_text = []
+        if match is not None:
+            ok = (match > 0) & (np.isin(e.topic, list(topics)) if len(topics) else ~np.isin(e.topic, list(hide_topics)))
+            ok[np.asarray(dismissed, dtype=int)] = False
+            by_text = [int(p) for p in np.argsort(-np.where(ok, match, -1), kind="stable")[:k] if ok[p]]
+            mixed = [p for pair in zip_longest(by_text, map(int, ids)) for p in pair if p is not None]
+            ids = list(dict.fromkeys(mixed))[:k]
         rows = []
         for p in ids:
             row = self.paper(p)
+            if p in by_text:
+                rows.append({**row, "reasons": [{"rule": "about_you", "kind": "model", "papers": [], "text":
+                    f"It matches your keywords or background: {', '.join(e.shared_words(query, p)[:4])}."}]})
+                continue
             where = f"in {row['topic']}, a topic you chose" if len(topics) else "in the whole library"
             rows.append({**row, "reasons": [{"rule": "popular", "kind": "model", "papers": [],
                                              "text": f"Saved by {row['saves']} researchers, among the most saved {where}."}]})

@@ -20,7 +20,7 @@ python scripts/report_step4.py              # tables and figures
 python scripts/compare_topics.py kmeans && python scripts/compare_topics.py bertopic
 python scripts/build_topics.py && python scripts/classify_tags.py && python scripts/topic_map.py
 python scripts/evaluate_explanations.py
-python scripts/evaluate_strategies.py trends   # also: diversity, coldstart, discovery
+python scripts/evaluate_strategies.py trends   # also: diversity, coldstart, preferences, places, discovery
 python scripts/report_step7.py
 python -m pytest -q
 ```
@@ -32,6 +32,7 @@ After the steps above (the website also needs [Node.js](https://nodejs.org) 20.1
 ```bash
 python scripts/build_database.py
 npm --prefix frontend ci && npm --prefix frontend run build
+python scripts/create_admin.py    # once: account that sees the scores and dashboards
 python scripts/serve.py           # website: http://127.0.0.1:8000, API: /docs
 ```
 
