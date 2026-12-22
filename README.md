@@ -20,7 +20,7 @@ python scripts/report_step4.py              # tables and figures
 python scripts/compare_topics.py kmeans && python scripts/compare_topics.py bertopic
 python scripts/build_topics.py && python scripts/classify_tags.py && python scripts/topic_map.py
 python scripts/evaluate_explanations.py
-python scripts/evaluate_strategies.py trends   # also: diversity, coldstart, preferences, places, discovery
+python scripts/evaluate_strategies.py trends   # also: diversity, coldstart, preferences, places, dislikes, discovery
 python scripts/report_step7.py
 python -m pytest -q
 ```

@@ -250,7 +250,7 @@ def create_app(db: Database | None = None, service=None, site=None) -> FastAPI:
 
     @app.put("/api/dismissed/{paper_id}", status_code=204, tags=["profile"])
     def dismiss(paper_id: PaperId, user: User, db: DB):
-        """'Not interested': never recommend this paper again."""
+        """'Not for me': never recommend this paper again, and push similar ones down."""
         with db.app() as c:
             c.execute("INSERT OR IGNORE INTO dismissed VALUES (?, ?)", (user["id"], paper_id))
 
@@ -371,7 +371,7 @@ def create_app(db: Database | None = None, service=None, site=None) -> FastAPI:
             row.update({k: accuracy[name][k] for k in ("precision", "recall", "map", "mrr") if name in accuracy})
         return {"usage": usage, "dataset": read("eda_summary"), "quality": quality, "speed": read("system_speed"), "scale": read("system_scale"),
                 "diversity": read("strategy_diversity"), "discovery": read("strategy_discovery"), "preferences": read("strategy_preferences"),
-                "places": read("strategy_places"), "explanations": read("explanations"),
+                "places": read("strategy_places"), "dislikes": read("strategy_dislikes"), "explanations": read("explanations"),
                 "trends": read("strategy_trends"), "cold_start": read("strategy_coldstart"), "breadth": read("researcher_breadth")}
 
     @admin.get("/inspect/{key}")

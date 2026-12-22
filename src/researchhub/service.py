@@ -6,7 +6,7 @@ from itertools import zip_longest
 import numpy as np
 
 from . import config, strategies as st
-from .engine import TEXT, COMPONENTS, Engine
+from .engine import COMPONENTS, DISLIKE, TEXT, Engine
 from .explain import explain, explain_order
 
 DIVERSITY = 0.6        # chosen on validation: scripts/evaluate_strategies.py diversity
@@ -84,6 +84,8 @@ class Recommender:
             w = np.array([state.weights[COMPONENTS.index(c)] or 0.05 for c in TEXT])
             score += (w / w.sum()) @ state.scores[[COMPONENTS.index(c) for c in TEXT]]
             blocked = state.blocked
+        if len(dismissed):
+            score -= DISLIKE * e.closeness(dismissed, history)
         blocked = blocked | np.isin(e.topic, list(hide_topics))
         blocked[np.asarray(dismissed, dtype=int)] = True
         q, match = e.match_text(keywords)
@@ -168,9 +170,11 @@ class Recommender:
         allowed = ~np.isin(e.topic, list(hide_topics))
         allowed[np.asarray(dismissed, dtype=int)] = False
 
+        keep = 1 - e.closeness(dismissed) if len(dismissed) else 1.0      # papers like the refused ones go down
+
         def best(value, ok):
             """Best papers of each topic in turn; without topics, best papers overall."""
-            value = np.where(ok & allowed, value, -1.0)
+            value = np.where(ok & allowed, value * keep, -1.0)
             ids = st.popular_in_topics(value, e.topic, topics, (), k) if len(topics) else st.popular(value, (), k)
             return [int(p) for p in ids if value[p] >= 0]
 

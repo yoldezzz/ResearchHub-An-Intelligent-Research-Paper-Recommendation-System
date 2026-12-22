@@ -30,6 +30,7 @@ export function AppProvider({ children }) {
   const [ready, setReady] = useState(!hasToken());
   const [failure, setFailure] = useState(null);
   const [lists, setLists] = useState(NONE);
+  const [refused, setRefused] = useState([]);      // during this visit; tells For you that its list is out of date
   const [topics, setTopics] = useState([]);
   const [toast, setToast] = useState(null);
 
@@ -60,7 +61,7 @@ export function AppProvider({ children }) {
   const mark = (kind, id, on) => setLists((s) => { const n = new Set(s[kind]); on ? n.add(id) : n.delete(id); return { ...s, [kind]: n }; });
 
   const value = {
-    profile, ready, failure, retry: start, lists, topics, toast, setToast, refresh,
+    profile, ready, failure, retry: start, lists, refused, topics, toast, setToast, refresh,
     async enter(path, body) {
       const r = await api(path, { method: "POST", body });
       setToken(r.token);
@@ -81,8 +82,9 @@ export function AppProvider({ children }) {
     },
     async dismiss(paper, putBack) {
       if (!(await attempt(() => api(`dismissed/${paper.id}`, { method: "PUT" })))) return putBack();
-      setToast({ text: "We won't suggest this paper again.",
-        undo: () => { putBack(); attempt(() => api(`dismissed/${paper.id}`, { method: "DELETE" })); } });
+      setRefused((r) => [...r, paper.id]);
+      setToast({ text: "Got it. You'll see fewer papers like this.",
+        undo: () => { putBack(); setRefused((r) => r.filter((id) => id !== paper.id)); attempt(() => api(`dismissed/${paper.id}`, { method: "DELETE" })); } });
     },
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

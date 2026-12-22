@@ -8,14 +8,14 @@ import { look } from "../looks";
 import { useApp, useLoad } from "../state";
 
 export default function ForYou() {
-  const { profile, topics, lists, refresh } = useApp();
+  const { profile, topics, lists, refused, refresh } = useApp();
   const [diverse, setDiverse] = useState(false);
   const [topic, setTopic] = useState("");
   const [sorting, setSorting] = useState(false);
   const list = useLoad(() => api("recommendations/for-you", { params: { diverse, topic } }), [diverse, topic]);
   const cold = list.data?.mode === "cold_start";
-  // the list is out of date as soon as the reader saves, likes or removes something
-  const now = Object.values(lists).map((s) => [...s].sort().join()).join("|");
+  // the list is out of date as soon as the reader saves, likes, refuses or removes something
+  const now = Object.values(lists).map((s) => [...s].sort().join()).join("|") + "|" + refused.join();
   const [used, setUsed] = useState(now);
   const stale = list.data && now !== used;
   useEffect(() => { if (list.data) setUsed(now); }, [list.data]);

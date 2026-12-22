@@ -245,3 +245,20 @@ def test_accounts_of_the_first_version_are_kept(tmp_path):
     with db.app() as c:
         assert dict(c.execute("SELECT username, is_admin, onboarded, role FROM users").fetchone()) == {
             "username": "old", "is_admin": 0, "onboarded": 0, "role": ""}
+
+
+def test_not_for_me_pushes_similar_papers_down_but_protects_liked_ones(api):
+    service = api.app.state.service
+    e = service.e
+    wireless = [int(p) for p in (e.topic == next(t["topic"] for t in e.topics if t["name"] == "Wireless Networks")).nonzero()[0]]
+    brain = [int(p) for p in (e.topic == next(t["topic"] for t in e.topics if t["name"] == "Brain Imaging")).nonzero()[0]]
+    history = wireless[:3] + brain[:3]
+    count = lambda **q: sum(p["topic"] == "Wireless Networks" for p in service.for_you(history, 10, **q)["papers"])
+    refused = [p["id"] for p in service.for_you(history, 30)["papers"] if p["topic"] == "Wireless Networks"][:4]
+    assert refused and count(dismissed=refused) <= count()
+    near = e.closeness(refused, history)
+    assert near.min() == 0 and near.max() <= 1 and near[refused].min() > 0 and near[history].max() < 1e-6
+    before, after = e.prepare(history), e.prepare(history, dismissed=refused)
+    assert ((after.total <= before.total + 1e-6).all()) and (after.total[near == 0] == before.total[near == 0]).all()
+    r = e.detail(after, int(near.argmax()))
+    assert r.parts["not_for_me"] < 0 and abs(r.score - after.total[r.paper]) < 1e-4

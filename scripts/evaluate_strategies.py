@@ -1,6 +1,6 @@
 """Experiments for the advanced strategies.
 
-Usage: python scripts/evaluate_strategies.py {diversity,coldstart,preferences,places,trends,discovery}
+Usage: python scripts/evaluate_strategies.py {diversity,coldstart,preferences,places,dislikes,trends,discovery}
 """
 import json
 import sys
@@ -156,6 +156,42 @@ def places(n_new=500):
         out[n] = {"people": len(users), "lists_changed_%": round(100 * changed / len(users), 1), "without": round(float(a.mean()), 4),
                   "with": round(float(b.mean()), 4), "difference_95%": np.percentile(boot, [2.5, 97.5]).round(4).tolist()}
     save("places", {"strength": PREFERENCE, "saved_papers": out})
+
+
+def dislikes(n_new=500, refused=3):
+    """Does pushing down papers similar to refused ones harm the list? The dataset has no dislikes: the refused papers
+    are simulated by the first recommendations that the person never saved. Same new researchers as in coldstart()."""
+    from researchhub.engine import Engine
+    known, test = load("train") + load("val"), load("test")
+    rng = np.random.default_rng(config.SEED)
+    new = np.sort(rng.choice(known.shape[0], n_new, replace=False))
+    engine = Engine(known[np.setdiff1d(np.arange(known.shape[0]), new)], "coldstart")
+    strengths, sizes = [0, 1, 2, 3, 5, 8], (3, 10)
+    tune, out = rng.permutation(n_new) < n_new // 2, {}
+    for n in sizes:
+        ndcg, close = np.full((len(strengths), n_new), np.nan), np.full((len(strengths), n_new), np.nan)
+        for i, u in enumerate(new):
+            h = rng.permutation(known[u].indices)
+            if len(h) <= n:
+                continue
+            s = engine.prepare(h[:n])
+            hybrid, seen = s.total, set(test[u].indices) | set(h)
+            top = np.argsort(-np.where(s.blocked, -np.inf, hybrid), kind="stable")[:2000]
+            no = [int(p) for p in top if p not in seen][:refused]
+            push, blocked = engine.closeness(no, h[:n]), s.blocked.copy()
+            blocked[no] = True
+            lists = np.array([np.argsort(-np.where(blocked, -np.inf, hybrid - b * push), kind="stable")[:10] for b in strengths])
+            ndcg[:, i] = ranking_metrics(lists, test[np.full(len(strengths), u)])["ndcg"]
+            close[:, i] = (push[lists] > 0).mean(1) * 10
+        final = ndcg[:, ~tune]
+        ok = ~np.isnan(final[0])
+        rows = {}
+        for j, b in enumerate(strengths):
+            boot = rng.choice((final[j] - final[0])[ok], (4000, ok.sum())).mean(1)
+            rows[b] = {"tuning_ndcg": round(float(np.nanmean(ndcg[j][tune])), 4), "ndcg": round(float(np.nanmean(final[j])), 4),
+                       "difference_95%": np.percentile(boot, [2.5, 97.5]).round(4).tolist(), "similar_to_refused_in_10": round(float(np.nanmean(close[j])), 2)}
+        out[n] = {"people": int(ok.sum()), "strengths": rows}
+    save("dislikes", {"refused_papers": refused, "saved_papers": out})
 
 
 def trends(bins=40, holdout=8):

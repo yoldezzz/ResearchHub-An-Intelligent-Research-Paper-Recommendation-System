@@ -28,7 +28,7 @@ export default function Results() {
         <dl className="tiles"><div><dt>Researchers</dt><dd>{num(d.dataset.users)}</dd></div><div><dt>Papers</dt><dd>{num(d.dataset.papers)}</dd></div>
           <div><dt>Bookmarks</dt><dd>{num(d.dataset.bookmarks)}</dd></div><div><dt>Hybrid gain over the best single model</dt><dd>+{(100 * (best / second - 1)).toFixed(1)}%</dd></div></dl>
         <section className="group"><h2>Use of the website</h2><p>Totals for readers. Demo profiles are not counted, and individual activity is never shown.</p>
-          <dl className="tiles">{[["accounts", "Accounts"], ["saved", "Papers saved"], ["liked", "Likes"], ["watchlist", "On watchlists"], ["dismissed", "Not interested"]].map(([k, l]) =>
+          <dl className="tiles">{[["accounts", "Accounts"], ["saved", "Papers saved"], ["liked", "Likes"], ["watchlist", "On watchlists"], ["dismissed", "Not for me"]].map(([k, l]) =>
             <div key={k}><dt>{l}</dt><dd>{num(d.usage[k])}</dd></div>)}</dl>
           {Object.keys(d.usage.roles).length > 0 && <Bars rows={Object.entries(d.usage.roles).map(([k, value]) => ({ label: ROLES.find(([r]) => r === k)[1], value }))} format={String} />}</section>
         <section className="group"><h2>Models compared</h2>

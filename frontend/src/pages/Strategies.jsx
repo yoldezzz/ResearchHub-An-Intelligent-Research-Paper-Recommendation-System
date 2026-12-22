@@ -28,6 +28,11 @@ export default function Strategies() {
         <p>Maximal Marginal Relevance (MMR) gives up a little accuracy for more topics in the list.</p>
         <div className="columns"><div><h3>Topics in ten papers</h3><Bars rows={[["Normal list", before.topics_in_list], ["More variety", after.topics_in_list]].map(([label, value]) => ({ label, value }))} format={(v) => v.toFixed(1)} /></div>
           <div><h3>NDCG@10</h3><Bars rows={[["Normal list", before.ndcg], ["More variety", after.ndcg]].map(([label, value]) => ({ label, value }))} /></div></div></Part>
+      <section className="group"><h2>Learning from "Not for me"</h2><p>After three refused papers, how many of the next ten are similar to them?</p>
+        <div className="columns">{Object.entries(d.dislikes.saved_papers).map(([n, r]) => <div key={n}><h3>With {n} saved papers</h3><Bars format={(v) => v.toFixed(1)}
+          rows={[["Not used", r.strengths["0"]], ["Used", r.strengths["3"]]].map(([label, x]) => ({ label, value: x.similar_to_refused_in_10 }))} />
+          <p className="footnote">NDCG@10: {r.strengths["0"].ndcg.toFixed(3)} not used, {r.strengths["3"].ndcg.toFixed(3)} used.</p></div>)}</div>
+        <p className="footnote">Refusals are simulated by recommended papers that the person never saved, because the dataset has no dislikes.</p></section>
       <section className="group"><h2>Are the explanations true?</h2><p>For {d.explanations.fidelity.cases} recommendations, the papers named in the explanation were removed from the reader's history. The score always fell more than after removing random papers.</p>
         <p className="footnote">Average change: -{d.explanations.fidelity.mean_drop_named_papers.toFixed(2)} points without the named papers, +{Math.abs(d.explanations.fidelity.mean_drop_random_papers).toFixed(2)} without random papers. {(100 * d.explanations.with_at_least_2_model_reasons).toFixed(1)}% of recommendations have at least two reasons used by the model.</p></section>
     </>; }}</Loaded>

@@ -81,7 +81,7 @@ export function PaperCard({ paper, rank, max, onDismiss, children }) {
         {children}
       </div>
       <div className="paper-actions"><PaperActions paper={paper} />
-        {onDismiss && <button className="btn icon" onClick={onDismiss} aria-label={`Not interested in ${paper.title}`} title="Not interested"><X size={16} /></button>}</div>
+        {onDismiss && <button className="btn icon" onClick={onDismiss} aria-label={`Not for me: ${paper.title}`} title="Not for me: show fewer like this"><X size={16} /></button>}</div>
     </article>);
 }
 

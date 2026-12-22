@@ -59,6 +59,11 @@ New readers must choose at least one topic. They can also give an occupation, an
 - **Keywords** are matched with TF-IDF and add up to 1.0. Before anything is saved, every second paper comes from this match.
 - **Occupation**, before anything is saved and without keywords: every second paper is an introduction or survey (student, curious reader)
   or a recently added paper (other occupations). Introductions are found by words in the title.
+- **"Not for me"** removes the paper for good and takes up to 3.0 points from similar papers (MiniLM), unless they are closer to a paper the reader
+  likes. `evaluate_strategies.py dislikes`, three simulated refusals, final half of the new researchers: similar papers in the next ten fall from
+  4.4 to 3.6 (3 saved papers) and from 3.0 to 2.3 (10 saved). NDCG@10 goes from 0.157 to 0.162 and from 0.203 to 0.203; on the other half it
+  loses 0.003 and 0.004. No significant change. The dataset has no dislikes, so refusals are recommended papers that the person never saved.
+  These scores use known answers to choose the refusals and cannot be compared with the other tables.
 - Keywords and occupation have **not been evaluated**: the dataset contains neither.
 
 ## 4.3 Discovery

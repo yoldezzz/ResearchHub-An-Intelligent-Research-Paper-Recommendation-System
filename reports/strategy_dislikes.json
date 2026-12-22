@@ -1,0 +1,123 @@
+{
+  "refused_papers": 3,
+  "saved_papers": {
+    "3": {
+      "people": 250,
+      "strengths": {
+        "0": {
+          "tuning_ndcg": 0.141,
+          "ndcg": 0.1574,
+          "difference_95%": [
+            0.0,
+            0.0
+          ],
+          "similar_to_refused_in_10": 4.42
+        },
+        "1": {
+          "tuning_ndcg": 0.1399,
+          "ndcg": 0.1589,
+          "difference_95%": [
+            -0.001,
+            0.0042
+          ],
+          "similar_to_refused_in_10": 4.15
+        },
+        "2": {
+          "tuning_ndcg": 0.1389,
+          "ndcg": 0.1605,
+          "difference_95%": [
+            -0.0005,
+            0.0068
+          ],
+          "similar_to_refused_in_10": 3.88
+        },
+        "3": {
+          "tuning_ndcg": 0.1381,
+          "ndcg": 0.1616,
+          "difference_95%": [
+            -0.0012,
+            0.0099
+          ],
+          "similar_to_refused_in_10": 3.63
+        },
+        "5": {
+          "tuning_ndcg": 0.1385,
+          "ndcg": 0.1625,
+          "difference_95%": [
+            -0.0009,
+            0.0113
+          ],
+          "similar_to_refused_in_10": 3.2
+        },
+        "8": {
+          "tuning_ndcg": 0.1378,
+          "ndcg": 0.164,
+          "difference_95%": [
+            -0.0009,
+            0.0143
+          ],
+          "similar_to_refused_in_10": 2.7
+        }
+      }
+    },
+    "10": {
+      "people": 187,
+      "strengths": {
+        "0": {
+          "tuning_ndcg": 0.2,
+          "ndcg": 0.2033,
+          "difference_95%": [
+            0.0,
+            0.0
+          ],
+          "similar_to_refused_in_10": 2.97
+        },
+        "1": {
+          "tuning_ndcg": 0.198,
+          "ndcg": 0.2033,
+          "difference_95%": [
+            -0.0027,
+            0.0025
+          ],
+          "similar_to_refused_in_10": 2.73
+        },
+        "2": {
+          "tuning_ndcg": 0.1946,
+          "ndcg": 0.2027,
+          "difference_95%": [
+            -0.0034,
+            0.0022
+          ],
+          "similar_to_refused_in_10": 2.54
+        },
+        "3": {
+          "tuning_ndcg": 0.1963,
+          "ndcg": 0.203,
+          "difference_95%": [
+            -0.0041,
+            0.0035
+          ],
+          "similar_to_refused_in_10": 2.34
+        },
+        "5": {
+          "tuning_ndcg": 0.1926,
+          "ndcg": 0.2026,
+          "difference_95%": [
+            -0.0067,
+            0.005
+          ],
+          "similar_to_refused_in_10": 1.98
+        },
+        "8": {
+          "tuning_ndcg": 0.1934,
+          "ndcg": 0.1987,
+          "difference_95%": [
+            -0.0124,
+            0.0028
+          ],
+          "similar_to_refused_in_10": 1.66
+        }
+      }
+    }
+  }
+}

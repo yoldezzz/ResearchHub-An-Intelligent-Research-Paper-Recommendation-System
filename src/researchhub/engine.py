@@ -24,6 +24,9 @@ VAGUE = ACADEMIC | {"model", "models", "books", "system", "systems", "applicatio
                     "increasing", "importance", "interesting", "current", "useful", "usefulness", "additional", "order", "produce", "help"}
 # Score added to a paper in a chosen topic, or to the best match of the declared text (scripts/evaluate_strategies.py preferences)
 PREFERENCE = 1.0
+# Score removed from a paper that is very close to one marked "Not for me" (scripts/evaluate_strategies.py dislikes)
+DISLIKE = 3.0
+CLOSE = 0.35   # centred embedding cosine from which two papers count as similar
 PEOPLE, TEXT = ("als", "user_knn", "item_knn"), ("tfidf", "minilm")
 
 
@@ -47,11 +50,14 @@ class State:
     topics: tuple = ()                  # declared by the person
     about: sparse.csr_matrix = field(repr=False, default=None)
     preference: np.ndarray = field(repr=False, default=None)
+    dislike: np.ndarray = field(repr=False, default=None)     # score removed, 0 or more
 
     @property
     def total(self):
         hybrid = self.weights @ self.scores
-        return hybrid if self.preference is None else hybrid + self.preference
+        if self.preference is not None:
+            hybrid = hybrid + self.preference
+        return hybrid if self.dislike is None else hybrid - self.dislike
 
 
 def _best(family, name):
@@ -139,11 +145,19 @@ class Engine:
         blocked = np.isin(self.work, self.work[h])  # saved papers and other editions of them
         blocked[np.asarray(dismissed, dtype=int)] = True
         state = State(h, z, self.group_weights[np.digitize(len(h), self.groups)], blocked, near, solver, profile)
+        if len(dismissed):
+            state.dislike = DISLIKE * self.closeness(dismissed, h)
         query, match = self.match_text(about)
         if len(topics) or match is not None:
             state.topics, state.about = tuple(topics), query
             state.preference = PREFERENCE * np.isin(self.topic, list(topics)) + (PREFERENCE * match if match is not None else 0)
         return state
+
+    def closeness(self, dismissed, liked=()) -> np.ndarray:
+        """From 0 to 1: how much closer each paper is to a dismissed paper than to every liked one."""
+        near = (self.emb[np.asarray(dismissed, dtype=int)] @ self.emb.T).max(0)
+        floor = np.maximum((self.emb[np.asarray(liked, dtype=int)] @ self.emb.T).max(0), CLOSE) if len(liked) else CLOSE
+        return np.clip((near - floor) / (1 - CLOSE), 0, 1)
 
     def match_text(self, text: str):
         """Papers matching a free text, from 0 to 1. (None, None) if no useful word is known."""
@@ -170,6 +184,8 @@ class Engine:
         parts = dict(zip(COMPONENTS, map(float, parts)))
         if state.preference is not None:
             parts["preferences"] = float(state.preference[paper])
+        if state.dislike is not None:
+            parts["not_for_me"] = -float(state.dislike[paper])
         return Recommendation(int(paper), sum(parts.values()), parts)
 
     def recommend(self, state: State, k: int = 10) -> list[Recommendation]:

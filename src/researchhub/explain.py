@@ -104,6 +104,8 @@ def explain_order(recs: list[Recommendation]) -> list[str]:
         names = [("what similar researchers saved", gain(PEOPLE)), ("similarity of the text to your papers", gain(TEXT))]
         if gain(("preferences",)):
             names.append(("your chosen topics and keywords", gain(("preferences",))))
+        if gain(("not_for_me",)):
+            names.append(("distance from papers you refused", gain(("not_for_me",))))
         names.sort(key=lambda t: -t[1])
         (win, w), (other, o) = names[0], names[-1]
         if gap < 0.02 * abs(a.score):
