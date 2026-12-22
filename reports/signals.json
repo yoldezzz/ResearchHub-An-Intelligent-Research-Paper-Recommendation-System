@@ -1,0 +1,322 @@
+{
+ "sum: citations": {
+  "val_ndcg@10": 0.16777,
+  "current": 0.16789,
+  "gain": -0.00012,
+  "gain_ci95": [
+   -0.00179,
+   0.00152
+  ],
+  "gain_by_group": [
+   -0.00066,
+   -7e-05,
+   0.0005
+  ]
+ },
+ "sum: tags": {
+  "val_ndcg@10": 0.16801,
+  "current": 0.16789,
+  "gain": 0.00012,
+  "gain_ci95": [
+   -0.00128,
+   0.00153
+  ],
+  "gain_by_group": [
+   -0.0001,
+   -0.0016,
+   0.00254
+  ]
+ },
+ "sum: order": {
+  "val_ndcg@10": 0.16789,
+  "current": 0.16789,
+  "gain": 0.0,
+  "gain_ci95": [
+   -0.00103,
+   0.00102
+  ],
+  "gain_by_group": [
+   4e-05,
+   -0.00102,
+   0.00124
+  ]
+ },
+ "sum: opinion": {
+  "val_ndcg@10": 0.16742,
+  "current": 0.16789,
+  "gain": -0.00047,
+  "gain_ci95": [
+   -0.00096,
+   3e-05
+  ],
+  "gain_by_group": [
+   0.0,
+   -0.00145,
+   0.0002
+  ]
+ },
+ "sum: citations + order": {
+  "val_ndcg@10": 0.16869,
+  "current": 0.16789,
+  "gain": 0.0008,
+  "gain_ci95": [
+   -0.00102,
+   0.00267
+  ],
+  "gain_by_group": [
+   0.00156,
+   0.00079,
+   -0.0001
+  ]
+ },
+ "net: same data as the current model": {
+  "val_ndcg@10": 0.16978,
+  "current": 0.16789,
+  "gain": 0.00189,
+  "gain_ci95": [
+   -0.00034,
+   0.00417
+  ],
+  "gain_by_group": [
+   -0.00066,
+   0.00234,
+   0.00443
+  ]
+ },
+ "net: citations + order": {
+  "val_ndcg@10": 0.17256,
+  "current": 0.16789,
+  "gain": 0.00467,
+  "gain_ci95": [
+   0.00198,
+   0.00735
+  ],
+  "gain_by_group": [
+   0.0024,
+   0.00617,
+   0.00555
+  ]
+ },
+ "net: citations + order + opinion + tags": {
+  "val_ndcg@10": 0.1738,
+  "current": 0.16789,
+  "gain": 0.00591,
+  "gain_ci95": [
+   0.00283,
+   0.00907
+  ],
+  "gain_by_group": [
+   0.00263,
+   0.00755,
+   0.00783
+  ]
+ },
+ "net: order": {
+  "val_ndcg@10": 0.17133,
+  "current": 0.16789,
+  "gain": 0.00344,
+  "gain_ci95": [
+   0.00107,
+   0.00591
+  ],
+  "gain_by_group": [
+   0.00261,
+   0.00343,
+   0.00448
+  ]
+ },
+ "net: citations": {
+  "val_ndcg@10": 0.17091,
+  "current": 0.16789,
+  "gain": 0.00302,
+  "gain_ci95": [
+   0.00049,
+   0.00554
+  ],
+  "gain_by_group": [
+   -0.00137,
+   0.00453,
+   0.00645
+  ]
+ },
+ "net: tags": {
+  "val_ndcg@10": 0.1734,
+  "current": 0.16789,
+  "gain": 0.00551,
+  "gain_ci95": [
+   0.00293,
+   0.00819
+  ],
+  "gain_by_group": [
+   0.00514,
+   0.00439,
+   0.00738
+  ]
+ },
+ "net: citations + order + tags": {
+  "val_ndcg@10": 0.17505,
+  "current": 0.16789,
+  "gain": 0.00716,
+  "gain_ci95": [
+   0.00409,
+   0.01046
+  ],
+  "gain_by_group": [
+   0.00501,
+   0.00921,
+   0.00719
+  ]
+ },
+ "sum: minilm_tags": {
+  "val_ndcg@10": 0.16798,
+  "current": 0.16789,
+  "gain": 9e-05,
+  "gain_ci95": [
+   -0.0002,
+   0.00038
+  ],
+  "gain_by_group": [
+   0.0,
+   0.0,
+   0.00032
+  ]
+ },
+ "net: minilm_tags": {
+  "val_ndcg@10": 0.16957,
+  "current": 0.16789,
+  "gain": 0.00168,
+  "gain_ci95": [
+   -0.00051,
+   0.00385
+  ],
+  "gain_by_group": [
+   -0.00118,
+   0.00172,
+   0.00511
+  ]
+ },
+ "net: citations + order + tags + minilm_tags": {
+  "val_ndcg@10": 0.17443,
+  "current": 0.16789,
+  "gain": 0.00654,
+  "gain_ci95": [
+   0.00357,
+   0.00959
+  ],
+  "gain_by_group": [
+   0.00243,
+   0.00825,
+   0.00939
+  ]
+ },
+ "gcn0_val_alone": {
+  "curve": {
+   "5": 0.13618,
+   "10": 0.14103,
+   "15": 0.14167,
+   "20": 0.1414,
+   "25": 0.14367,
+   "30": 0.14432
+  }
+ },
+ "gcn1_val_alone": {
+  "curve": {
+   "5": 0.14036,
+   "10": 0.14385,
+   "15": 0.14461,
+   "20": 0.14308,
+   "25": 0.14582,
+   "30": 0.14578
+  }
+ },
+ "net: citations + order + gcn_citations": {
+  "val_ndcg@10": 0.17236,
+  "current": 0.16789,
+  "gain": 0.00447,
+  "gain_ci95": [
+   0.0017,
+   0.00728
+  ],
+  "gain_by_group": [
+   0.00047,
+   0.00707,
+   0.00607
+  ]
+ },
+ "net: citations + order + gcn": {
+  "val_ndcg@10": 0.17215,
+  "current": 0.16789,
+  "gain": 0.00426,
+  "gain_ci95": [
+   0.00147,
+   0.00715
+  ],
+  "gain_by_group": [
+   8e-05,
+   0.0069,
+   0.00601
+  ]
+ },
+ "net: citations + order + tags + gcn_citations": {
+  "val_ndcg@10": 0.17496,
+  "current": 0.16789,
+  "gain": 0.00707,
+  "gain_ci95": [
+   0.00401,
+   0.01016
+  ],
+  "gain_by_group": [
+   0.00504,
+   0.00751,
+   0.00899
+  ]
+ },
+ "TEST": {
+  "current": {
+   "precision": 0.1649,
+   "recall": 0.2689,
+   "ndcg": 0.2785,
+   "map": 0.1927,
+   "mrr": 0.4125
+  },
+  "same data": {
+   "precision": 0.1688,
+   "recall": 0.276,
+   "ndcg": 0.2857,
+   "map": 0.1985,
+   "mrr": 0.4203,
+   "ndcg_gain": 0.0073,
+   "ndcg_gain_ci95": [
+    0.0055,
+    0.0091
+   ],
+   "coverage": 0.693
+  },
+  "citations,order": {
+   "precision": 0.1714,
+   "recall": 0.2812,
+   "ndcg": 0.2899,
+   "map": 0.2005,
+   "mrr": 0.4251,
+   "ndcg_gain": 0.0114,
+   "ndcg_gain_ci95": [
+    0.0091,
+    0.0138
+   ],
+   "coverage": 0.701
+  },
+  "citations,order,tags": {
+   "precision": 0.1729,
+   "recall": 0.2843,
+   "ndcg": 0.2931,
+   "map": 0.2022,
+   "mrr": 0.4312,
+   "ndcg_gain": 0.0147,
+   "ndcg_gain_ci95": [
+    0.0119,
+    0.0176
+   ],
+   "coverage": 0.702
+  }
+ }
+}
