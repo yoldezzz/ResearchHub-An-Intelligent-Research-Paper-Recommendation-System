@@ -8,3 +8,4 @@ data/processed/
 models/
 logs/
 data/app/
+frontend/dist/

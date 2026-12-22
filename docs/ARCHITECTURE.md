@@ -4,7 +4,7 @@
 
 ```mermaid
 flowchart TB
-  subgraph A["A. Frontend (step 9)"]
+  subgraph A["A. Frontend (React)"]
     UI["React website<br/>search, recommendations,<br/>explanations, dashboard"]
   end
   subgraph B["B. Backend (FastAPI)"]

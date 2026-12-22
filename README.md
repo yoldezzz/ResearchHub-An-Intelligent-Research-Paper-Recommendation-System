@@ -27,11 +27,12 @@ python -m pytest -q
 
 ## Run the application
 
-After the steps above:
+After the steps above (the website also needs [Node.js](https://nodejs.org) 20.19 or newer to be built once):
 
 ```bash
 python scripts/build_database.py
-python scripts/serve.py           # http://127.0.0.1:8000/docs
+npm --prefix frontend ci && npm --prefix frontend run build
+python scripts/serve.py           # website: http://127.0.0.1:8000, API: /docs
 ```
 
 ## Structure
@@ -39,6 +40,7 @@ python scripts/serve.py           # http://127.0.0.1:8000/docs
 | Path | Content |
 |---|---|
 | `src/researchhub/` | Reusable library: configuration, text cleaning, data loading, splitting |
+| `frontend/` | Website (React) |
 | `scripts/` | Reproducible command-line steps |
 | `tests/` | Automated tests, including train/test leakage checks |
 | `docs/` | Data notes and project roadmap |
@@ -55,7 +57,8 @@ Details: [core models](docs/MODELS.md), [embeddings and deep learning](docs/DEEP
 [topics and classification](docs/TOPICS.md),
 [explanations](docs/EXPLAINABILITY.md),
 [advanced strategies](docs/STRATEGIES.md),
-[architecture and API](docs/ARCHITECTURE.md).
+[architecture and API](docs/ARCHITECTURE.md),
+[website](docs/FRONTEND.md).
 
 ## Dataset citation
 

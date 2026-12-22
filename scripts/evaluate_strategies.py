@@ -128,7 +128,9 @@ def trends(bins=40, holdout=8):
     m = st.momentum(counts)
     row = lambda i: {"topic": int(i), "name": info[i]["name"], "before_%": round(100 * float(m["before"][i]), 2),
                      "recent_%": round(100 * float(m["recent"][i]), 2), "growth": round(float(m["growth"][i]), 2),
-                     "q_value": float(f"{m['q'][i]:.2g}"), "forecast_%": round(100 * float(forecast[i]), 2)}
+                     "q_value": float(f"{m['q'][i]:.2g}"), "forecast_%": round(100 * float(forecast[i]), 2),
+                     # for display: mean of each slice and the two before it
+                     "series_%": [round(100 * float(y[max(0, b - 2):b + 1, i].mean()), 2) for b in range(bins)]}
     rising = [i for i in np.argsort(-m["z"]) if m["q"][i] < 0.05 and m["z"][i] > 0]
     falling = [i for i in np.argsort(m["z"]) if m["q"][i] < 0.05 and m["z"][i] < 0]
     np.save(config.PROCESSED / "topic_shares.npy", y)

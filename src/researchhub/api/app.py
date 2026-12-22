@@ -137,7 +137,7 @@ def create_app(db: Database | None = None, service=None) -> FastAPI:
                       (int(time.time()),))
             uid = c.execute("INSERT INTO users(username, display_name, password_hash, dataset_row) VALUES (?, ?, ?, ?)",
                             (f"demo-{key}-{security.secrets.token_hex(6)}", name, security.hash_password(security.secrets.token_hex(16)), row)).lastrowid
-            c.executemany("INSERT INTO library(user_id, paper_id, is_read) VALUES (?, ?, 1)",
+            c.executemany("INSERT INTO library(user_id, paper_id, is_read) VALUES (?, ?, 0)",
                           [(uid, int(p)) for p in service.e.x[row].indices])
             return {"token": open_session(c, uid), "display_name": name}
 

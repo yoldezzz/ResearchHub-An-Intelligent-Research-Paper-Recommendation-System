@@ -13,8 +13,8 @@ our contribution is the integration, the hybrid, the explanations and an honest 
 | 6 | Explanations, including the order of the top 5 | Our models' own score components | Explanation rules | 24 Dec | Done |
 | 7 | Diversity, cold start, discovery, trends with forecasting, most cited | MMR re-ranking (Carbonell & Goldstein 1998), standard forecasting models | Integration and evaluation | 25 Dec | Done |
 | 8 | Backend and database | FastAPI, SQLite | API design | 25 Dec | Done |
-| 9 | Interface and dashboard | React and a component library | Screens and user flows | 26 Dec | Next |
-| 10 | Q/A assistant (RAG, agent) | An existing LLM with a free API or run locally, our embeddings for retrieval | Tools and grounding in our data | 27 Dec | Planned |
+| 9 | Interface and dashboard | React, React Router, Lucide icons | Screens, user flows, charts | 26 Dec | Done |
+| 10 | Q/A assistant (RAG, agent) | An existing LLM with a free API or run locally, our embeddings for retrieval | Tools and grounding in our data | 27 Dec | Next |
 | 11 | Report (LaTeX, English, 15-20 pages), component diagram, slides, demo, website, GitHub | - | All | 27-28 Dec, report notes written daily | Planned |
 | Later | Authors, venues, conference classification | OpenAlex API (free key required) | Matching by title | If time remains | Optional |
 
