@@ -1,0 +1,235 @@
+{
+  "slices": 40,
+  "papers_per_slice": 425,
+  "forecast_steps": 8,
+  "mae_percentage_points": {
+    "last value": 0.8039,
+    "mean of all": 1.3449,
+    "mean of last 4": 0.7555,
+    "linear trend (last 8)": 0.7803,
+    "exponential smoothing 0.3": 0.7697,
+    "exponential smoothing 0.5": 0.7321,
+    "Holt damped trend": 0.8552
+  },
+  "best": "exponential smoothing 0.5",
+  "mae_on_10_fastest_changing_topics": {
+    "last value": 1.0908,
+    "mean of all": 2.4395,
+    "mean of last 4": 1.2824,
+    "linear trend (last 8)": 1.1922,
+    "exponential smoothing 0.3": 1.3115,
+    "exponential smoothing 0.5": 1.1488,
+    "Holt damped trend": 1.3606
+  },
+  "rising": [
+    {
+      "topic": 18,
+      "name": "Genome Sequencing & Assembly",
+      "before_%": 3.69,
+      "recent_%": 8.73,
+      "growth": 2.33,
+      "q_value": 3.2e-12,
+      "forecast_%": 9.51
+    },
+    {
+      "topic": 4,
+      "name": "RNA Sequencing & Splicing",
+      "before_%": 1.98,
+      "recent_%": 5.84,
+      "growth": 2.86,
+      "q_value": 8e-12,
+      "forecast_%": 7.08
+    },
+    {
+      "topic": 35,
+      "name": "Human Genetics & GWAS",
+      "before_%": 2.83,
+      "recent_%": 7.02,
+      "growth": 2.43,
+      "q_value": 5.2e-11,
+      "forecast_%": 7.58
+    },
+    {
+      "topic": 58,
+      "name": "Bioinformatics Databases & Tools",
+      "before_%": 2.98,
+      "recent_%": 5.07,
+      "growth": 1.68,
+      "q_value": 0.0013,
+      "forecast_%": 6.32
+    },
+    {
+      "topic": 41,
+      "name": "Bacterial Genomics",
+      "before_%": 1.15,
+      "recent_%": 2.18,
+      "growth": 1.83,
+      "q_value": 0.018,
+      "forecast_%": 2.39
+    },
+    {
+      "topic": 2,
+      "name": "Gene & Metabolic Networks",
+      "before_%": 2.45,
+      "recent_%": 3.66,
+      "growth": 1.47,
+      "q_value": 0.046,
+      "forecast_%": 2.88
+    },
+    {
+      "topic": 20,
+      "name": "Biomedical Ontologies",
+      "before_%": 2.24,
+      "recent_%": 3.36,
+      "growth": 1.48,
+      "q_value": 0.048,
+      "forecast_%": 3.28
+    }
+  ],
+  "falling": [
+    {
+      "topic": 22,
+      "name": "Social Theory & Philosophy",
+      "before_%": 3.3,
+      "recent_%": 0.29,
+      "growth": 0.12,
+      "q_value": 2.3e-10,
+      "forecast_%": 0.3
+    },
+    {
+      "topic": 57,
+      "name": "Social Tagging",
+      "before_%": 2.83,
+      "recent_%": 1.06,
+      "growth": 0.4,
+      "q_value": 0.0007,
+      "forecast_%": 0.82
+    },
+    {
+      "topic": 3,
+      "name": "Online Communities",
+      "before_%": 2.62,
+      "recent_%": 1.0,
+      "growth": 0.4,
+      "q_value": 0.0013,
+      "forecast_%": 0.84
+    },
+    {
+      "topic": 30,
+      "name": "Education & E-Learning",
+      "before_%": 1.95,
+      "recent_%": 0.59,
+      "growth": 0.34,
+      "q_value": 0.0013,
+      "forecast_%": 0.46
+    },
+    {
+      "topic": 11,
+      "name": "Knowledge Management & Innovation",
+      "before_%": 1.53,
+      "recent_%": 0.35,
+      "growth": 0.28,
+      "q_value": 0.0013,
+      "forecast_%": 0.18
+    },
+    {
+      "topic": 25,
+      "name": "Human-Computer Interaction",
+      "before_%": 1.21,
+      "recent_%": 0.29,
+      "growth": 0.3,
+      "q_value": 0.007,
+      "forecast_%": 0.18
+    },
+    {
+      "topic": 1,
+      "name": "Information Retrieval",
+      "before_%": 1.83,
+      "recent_%": 0.71,
+      "growth": 0.42,
+      "q_value": 0.0089,
+      "forecast_%": 0.46
+    },
+    {
+      "topic": 54,
+      "name": "Technology, Media & Culture",
+      "before_%": 1.36,
+      "recent_%": 0.41,
+      "growth": 0.35,
+      "q_value": 0.0089,
+      "forecast_%": 0.34
+    },
+    {
+      "topic": 37,
+      "name": "Brain Imaging",
+      "before_%": 1.36,
+      "recent_%": 0.47,
+      "growth": 0.39,
+      "q_value": 0.017,
+      "forecast_%": 0.54
+    },
+    {
+      "topic": 49,
+      "name": "Language & Linguistics",
+      "before_%": 0.71,
+      "recent_%": 0.12,
+      "growth": 0.27,
+      "q_value": 0.022,
+      "forecast_%": 0.17
+    },
+    {
+      "topic": 55,
+      "name": "Machine Learning",
+      "before_%": 1.3,
+      "recent_%": 0.47,
+      "growth": 0.41,
+      "q_value": 0.022,
+      "forecast_%": 0.36
+    },
+    {
+      "topic": 14,
+      "name": "Programming Languages",
+      "before_%": 0.53,
+      "recent_%": 0.06,
+      "growth": 0.25,
+      "q_value": 0.033,
+      "forecast_%": 0.02
+    },
+    {
+      "topic": 27,
+      "name": "Molecular Dynamics",
+      "before_%": 1.95,
+      "recent_%": 1.0,
+      "growth": 0.54,
+      "q_value": 0.041,
+      "forecast_%": 0.81
+    },
+    {
+      "topic": 33,
+      "name": "Optimization",
+      "before_%": 0.8,
+      "recent_%": 0.24,
+      "growth": 0.37,
+      "q_value": 0.047,
+      "forecast_%": 0.15
+    },
+    {
+      "topic": 28,
+      "name": "Natural Language Processing",
+      "before_%": 1.24,
+      "recent_%": 0.53,
+      "growth": 0.47,
+      "q_value": 0.047,
+      "forecast_%": 0.27
+    },
+    {
+      "topic": 19,
+      "name": "Visual Perception",
+      "before_%": 1.06,
+      "recent_%": 0.41,
+      "growth": 0.44,
+      "q_value": 0.047,
+      "forecast_%": 0.33
+    }
+  ]
+}

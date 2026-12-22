@@ -1,0 +1,92 @@
+{
+  "rule": "most diverse setting that keeps 95% of validation NDCG",
+  "chosen_trade": 0.6,
+  "validation": {
+    "1.0": {
+      "ndcg": 0.1725,
+      "recall": 0.2407,
+      "diversity": 0.9082,
+      "topics_in_list": 3.25
+    },
+    "0.9": {
+      "ndcg": 0.1721,
+      "recall": 0.2406,
+      "diversity": 0.9111,
+      "topics_in_list": 3.34
+    },
+    "0.8": {
+      "ndcg": 0.1719,
+      "recall": 0.2404,
+      "diversity": 0.915,
+      "topics_in_list": 3.5
+    },
+    "0.7": {
+      "ndcg": 0.1698,
+      "recall": 0.2369,
+      "diversity": 0.9197,
+      "topics_in_list": 3.7
+    },
+    "0.6": {
+      "ndcg": 0.1689,
+      "recall": 0.2347,
+      "diversity": 0.9266,
+      "topics_in_list": 4.03
+    },
+    "0.5": {
+      "ndcg": 0.1624,
+      "recall": 0.2218,
+      "diversity": 0.9371,
+      "topics_in_list": 4.55
+    },
+    "0.3": {
+      "ndcg": 0.1304,
+      "recall": 0.1654,
+      "diversity": 0.9611,
+      "topics_in_list": 6.2
+    }
+  },
+  "test": {
+    "1.0": {
+      "ndcg": 0.2864,
+      "recall": 0.2752,
+      "diversity": 0.9078,
+      "topics_in_list": 3.23
+    },
+    "0.9": {
+      "ndcg": 0.2868,
+      "recall": 0.2756,
+      "diversity": 0.9108,
+      "topics_in_list": 3.32
+    },
+    "0.8": {
+      "ndcg": 0.2871,
+      "recall": 0.2762,
+      "diversity": 0.9146,
+      "topics_in_list": 3.48
+    },
+    "0.7": {
+      "ndcg": 0.2866,
+      "recall": 0.2758,
+      "diversity": 0.9196,
+      "topics_in_list": 3.7
+    },
+    "0.6": {
+      "ndcg": 0.2843,
+      "recall": 0.272,
+      "diversity": 0.9263,
+      "topics_in_list": 3.98
+    },
+    "0.5": {
+      "ndcg": 0.2775,
+      "recall": 0.2648,
+      "diversity": 0.9359,
+      "topics_in_list": 4.5
+    },
+    "0.3": {
+      "ndcg": 0.233,
+      "recall": 0.2083,
+      "diversity": 0.96,
+      "topics_in_list": 6.08
+    }
+  }
+}

@@ -1,0 +1,125 @@
+# Step 7: advanced recommendation strategies
+
+All five strategies of the assignment are implemented in `src/researchhub/service.py`, on top of the hybrid engine.
+Experiments: `scripts/evaluate_strategies.py`.
+
+## 4.5 Diversity
+
+**Method:** Maximal Marginal Relevance. Papers are chosen one at a time: *trade* x relevance - (1 - *trade*) x similarity to the
+closest paper already chosen, among the 100 best hybrid candidates.
+
+**Choice:** the most diverse setting that keeps 95% of validation NDCG: trade = 0.6. Test results, 2,000 researchers:
+
+| Trade | NDCG@10 | Recall@10 | Diversity | Topics in the list |
+|---|---|---|---|---|
+| 1.0 | 0.2864 | 0.2752 | 0.908 | 3.23 |
+| 0.9 | 0.2868 | 0.2756 | 0.911 | 3.32 |
+| 0.8 | 0.2871 | 0.2762 | 0.915 | 3.48 |
+| 0.7 | 0.2866 | 0.2758 | 0.920 | 3.7 |
+| 0.6 | 0.2843 | 0.2720 | 0.926 | 3.98 |
+| 0.5 | 0.2775 | 0.2648 | 0.936 | 4.5 |
+| 0.3 | 0.2330 | 0.2083 | 0.960 | 6.08 |
+
+The chosen setting raises the number of topics from 3.23 to 3.98 while NDCG goes from 0.286 to 0.284.
+MMR uses embeddings; diversity is measured with TF-IDF, so the method is not judged by its own criterion.
+
+## 4.4 Cold start
+
+**Method:** before any paper is saved, popular papers, taken in turn from the topics the person selects. From the first saved
+paper, the normal hybrid takes over.
+
+**Experiment:** 500 researchers were removed completely from training, then introduced as new users.
+
+| What the new user gives | NDCG@10 | Recall@10 | At least one correct paper |
+|---|---|---|---|
+| Popular papers | 0.013 | 0.015 | 8% |
+| Picks 3 topics | 0.039 | 0.045 | 20% |
+| Saves 1 paper | 0.078 | 0.088 | 30% |
+| Saves 3 papers | 0.106 | 0.143 | 44% |
+| Saves 5 papers | 0.140 | 0.165 | 51% |
+| 3 topics + 3 papers | 0.108 | 0.144 | 45% |
+| Full history | 0.275 | 0.267 | 67% |
+
+- Choosing topics is about three times better than popularity; one saved paper doubles it again.
+- Researchers unseen in training reach 0.275 with their full history: no retraining is needed for new users.
+- The application should therefore ask new users to pick topics, then to save at least 3 to 5 papers.
+- The selected topics are simulated by the three main topics of the person's library, which is slightly optimistic.
+
+## 4.3 Discovery
+
+**Method:** each unread topic is scored by co-reading (do people who read your topics also read it?) and closeness of the texts.
+
+**Experiment:** all papers of one secondary topic are hidden from a researcher; can it be found among the unread topics? 1,251 cases,
+topic links learned from other researchers, weight chosen on a separate group (70% text).
+
+| Method | Found in top 3 | Found in top 5 | MRR |
+|---|---|---|---|
+| Random topic | 6% | 10% | 0.088 |
+| Most read topics | 12% | 21% | 0.146 |
+| Closest text only | 60% | 72% | 0.531 |
+| Co-reading only | 62% | 73% | 0.530 |
+| Combined | 63% | 74% | 0.548 |
+
+Combining both signals is best, but only slightly. Nearby topics are partly easy because topic borders are soft (see TOPICS.md).
+
+## 4.2 Trends
+
+**Limit of the data:** there are no dates. Papers are cut into 40 equal slices in the order they were added to CiteULike. This order follows
+real publication years well only for recent papers (see DATA.md), so a trend compares the newest tenth of papers with the two
+tenths before it. It means growing **interest on CiteULike**, not growing publication.
+
+**Detection:** two-proportion z-test with Benjamini-Hochberg correction (q < 0.05). 7 topics rise and 16 fall.
+
+| Rising topic | Before | Recent | Forecast, next slice | q-value |
+|---|---|---|---|---|
+| Genome Sequencing & Assembly | 3.69% | 8.73% | 9.51% | 3.2e-12 |
+| RNA Sequencing & Splicing | 1.98% | 5.84% | 7.08% | 8e-12 |
+| Human Genetics & GWAS | 2.83% | 7.02% | 7.58% | 5.2e-11 |
+| Bioinformatics Databases & Tools | 2.98% | 5.07% | 6.32% | 0.0013 |
+| Bacterial Genomics | 1.15% | 2.18% | 2.39% | 0.018 |
+| Gene & Metabolic Networks | 2.45% | 3.66% | 2.88% | 0.046 |
+| Biomedical Ontologies | 2.24% | 3.36% | 3.28% | 0.048 |
+
+| Falling topic (first 5) | Before | Recent | Forecast, next slice | q-value |
+|---|---|---|---|---|
+| Social Theory & Philosophy | 3.3% | 0.29% | 0.3% | 2.3e-10 |
+| Social Tagging | 2.83% | 1.06% | 0.82% | 0.0007 |
+| Online Communities | 2.62% | 1.0% | 0.84% | 0.0013 |
+| Education & E-Learning | 1.95% | 0.59% | 0.46% | 0.0013 |
+| Knowledge Management & Innovation | 1.53% | 0.35% | 0.18% | 0.0013 |
+
+Part of these changes may come from new communities joining the site rather than from science itself.
+
+**Forecasting:** one-step forecasts on the last 8 slices, using only earlier slices. Mean absolute error in percentage points:
+
+| Method | All 60 topics | 10 fastest-changing topics |
+|---|---|---|
+| exponential smoothing 0.5 | 0.732 | 1.149 |
+| mean of last 4 | 0.755 | 1.282 |
+| exponential smoothing 0.3 | 0.770 | 1.312 |
+| linear trend (last 8) | 0.780 | 1.192 |
+| last value | 0.804 | 1.091 |
+| Holt damped trend | 0.855 | 1.361 |
+| mean of all | 1.345 | 2.439 |
+
+Exponential smoothing is best overall; for fast-changing topics the last value is best. More complex trend models do not help on
+such short, noisy series. The best method was picked on these same slices, so its advantage may be slightly overstated.
+
+**Recommendation:** the newest papers of rising topics, ordered by the researcher's own hybrid score.
+
+## 4.1 Interest-based
+
+Uses only what the texts say (TF-IDF and MiniLM), without other researchers. The person can add keywords and topics, and hide topics.
+The accuracy of the text models alone is reported in DEEP_MODELS.md; the effect of manual keywords was not measured, because the
+dataset has no such inputs.
+
+## Most cited papers
+
+The dataset contains citation links between its own papers, without direction. The application therefore shows the "most
+connected" papers, which is close to, but not the same as, most cited.
+
+## Sources
+
+- Carbonell & Goldstein, *The Use of MMR, Diversity-Based Reranking*, SIGIR 1998.
+- Benjamini & Hochberg, *Controlling the False Discovery Rate*, 1995.
+- statsmodels library (Holt damped trend).

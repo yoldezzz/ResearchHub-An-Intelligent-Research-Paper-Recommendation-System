@@ -11,8 +11,8 @@ our contribution is the integration, the hybrid, the explanations and an honest 
 | 4 | Hybrid and full comparison | Ideas from CTR and CDL papers | Hybrid model, all quality and system metrics | 23-24 Dec | Done |
 | 5 | Topic hierarchy and paper classification by topic | BERTopic (compared), scikit-learn | Link topics, tags and researchers | 24 Dec | Done |
 | 6 | Explanations, including the order of the top 5 | Our models' own score components | Explanation rules | 24 Dec | Done |
-| 7 | Diversity, cold start, discovery, trends with forecasting, most cited | MMR re-ranking (Carbonell & Goldstein 1998), standard forecasting models | Integration and evaluation | 25 Dec | Next |
-| 8 | Backend and database | FastAPI, SQLite | API design | 25 Dec | Planned |
+| 7 | Diversity, cold start, discovery, trends with forecasting, most cited | MMR re-ranking (Carbonell & Goldstein 1998), standard forecasting models | Integration and evaluation | 25 Dec | Done |
+| 8 | Backend and database | FastAPI, SQLite | API design | 25 Dec | Next |
 | 9 | Interface and dashboard | React and a component library | Screens and user flows | 26 Dec | Planned |
 | 10 | Q/A assistant (RAG, agent) | An existing LLM with a free API or run locally, our embeddings for retrieval | Tools and grounding in our data | 27 Dec | Planned |
 | 11 | Report (LaTeX, English, 15-20 pages), component diagram, slides, demo, website, GitHub | - | All | 27-28 Dec, report notes written daily | Planned |
