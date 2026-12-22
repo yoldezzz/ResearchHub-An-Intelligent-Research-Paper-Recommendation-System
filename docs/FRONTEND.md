@@ -8,7 +8,7 @@ npm --prefix frontend run build
 python scripts/serve.py      # http://127.0.0.1:8000
 ```
 
-FastAPI serves the built site, so one program runs everything. Restart it after the first build.
+FastAPI serves the built site, so one program runs everything. The site can be built before or after the server starts.
 While editing the site, keep `serve.py` running and use `npm --prefix frontend run dev`, which reloads on each change.
 
 ## Pages and requirements

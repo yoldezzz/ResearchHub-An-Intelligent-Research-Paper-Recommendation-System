@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StringConstraints
 from scipy import sparse
@@ -14,6 +15,15 @@ from scipy import sparse
 from .. import config
 from . import security
 from .database import Database
+
+class Site(StaticFiles):
+    """The built website. It is looked up on each request, so it can be built while the server is running."""
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and not (self.directory / "index.html").exists():
+            text = "The website is not built yet. Run: npm --prefix frontend ci, then: npm --prefix frontend run build. Then reload this page."
+            return await PlainTextResponse(text, status_code=404)(scope, receive, send)
+        await super().__call__(scope, receive, send)
+
 
 # Real researchers of the dataset (anonymous there), used to demonstrate different profiles
 DEMOS = {"recsys": (16, "Recommender systems researcher"), "neuro": (62, "Neuroscience researcher"),
@@ -52,7 +62,7 @@ def build_service():
     return Recommender(Engine(sparse.load_npz(config.PROCESSED / "interactions.npz"), "app"))
 
 
-def create_app(db: Database | None = None, service=None) -> FastAPI:
+def create_app(db: Database | None = None, service=None, site=None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app):
         app.state.db = db or Database()
@@ -305,9 +315,7 @@ def create_app(db: Database | None = None, service=None) -> FastAPI:
     def health(service: Service):
         return {"status": "ok", "papers": len(service.e.titles)}
 
-    site = config.ROOT / "frontend" / "dist"
-    if site.exists():
-        app.mount("/", StaticFiles(directory=site, html=True), name="site")
+    app.mount("/", Site(directory=site or config.ROOT / "frontend" / "dist", html=True, check_dir=False), name="site")
     return app
 
 

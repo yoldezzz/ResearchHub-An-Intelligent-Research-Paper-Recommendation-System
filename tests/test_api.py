@@ -144,3 +144,14 @@ def test_dashboard_reports_measured_results(api):
     d = api.get("/api/dashboard").json()
     assert d["quality"]["hybrid_adaptive"]["ndcg"] > d["quality"]["als"]["ndcg"] > 0.2
     assert d["dataset"]["papers"] == 16980 and api.get("/api/health").json()["status"] == "ok"
+
+
+def test_site_can_be_built_while_the_server_runs(tmp_path):
+    from fastapi.testclient import TestClient
+    from researchhub.api.app import create_app
+    client = TestClient(create_app(site=tmp_path / "dist"))   # no "with": the models are not loaded
+    assert "not built yet" in client.get("/").text
+    (tmp_path / "dist").mkdir()
+    (tmp_path / "dist" / "index.html").write_text("<title>ResearchHub</title>")
+    r = client.get("/")
+    assert r.status_code == 200 and "ResearchHub" in r.text
