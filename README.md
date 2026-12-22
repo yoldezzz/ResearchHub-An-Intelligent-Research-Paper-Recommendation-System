@@ -25,6 +25,15 @@ python scripts/report_step7.py
 python -m pytest -q
 ```
 
+## Run the application
+
+After the steps above:
+
+```bash
+python scripts/build_database.py
+python scripts/serve.py           # http://127.0.0.1:8000/docs
+```
+
 ## Structure
 
 | Path | Content |
@@ -45,7 +54,8 @@ Details: [core models](docs/MODELS.md), [embeddings and deep learning](docs/DEEP
 [hybrid and full comparison](docs/HYBRID.md),
 [topics and classification](docs/TOPICS.md),
 [explanations](docs/EXPLAINABILITY.md),
-[advanced strategies](docs/STRATEGIES.md).
+[advanced strategies](docs/STRATEGIES.md),
+[architecture and API](docs/ARCHITECTURE.md).
 
 ## Dataset citation
 

@@ -96,7 +96,8 @@ class Engine:
         self.citations = sparse.load_npz(config.PROCESSED / "citations.npz").tocsr()
 
     # ---------------------------------------------------------------- scoring
-    def prepare(self, history, exclude_user: int | None = None) -> State:
+    def prepare(self, history, exclude_user: int | None = None, dismissed=()) -> State:
+        """exclude_user: row of this person in the dataset, if any. dismissed: papers never to suggest."""
         h = np.unique(np.asarray(history, dtype=int))
         if len(h) == 0:
             raise ValueError("empty history: use a cold-start strategy")
@@ -127,6 +128,7 @@ class Engine:
 
         z = (raw - raw.mean(1, keepdims=True)) / (raw.std(1, keepdims=True) + 1e-9)
         blocked = np.isin(self.work, self.work[h])  # saved papers and other editions of them
+        blocked[np.asarray(dismissed, dtype=int)] = True
         return State(h, z, self.group_weights[np.digitize(len(h), self.groups)], blocked, near, solver, profile)
 
     def ranking(self, state: State, n: int = 150) -> np.ndarray:

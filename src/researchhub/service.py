@@ -48,9 +48,9 @@ class Recommender:
         return r[~state.blocked[r]]
 
     # -------------------------------------------------------------- strategies
-    def for_you(self, history, k=10, diverse=False, only_topics=(), hide_topics=(), exclude_user=None):
+    def for_you(self, history, k=10, diverse=False, only_topics=(), hide_topics=(), exclude_user=None, dismissed=()):
         """Hybrid list, optionally diversified and filtered by the researcher."""
-        s = self.e.prepare(history, exclude_user)
+        s = self.e.prepare(history, exclude_user, dismissed)
         ranked = self._full_ranking(s) if len(only_topics) or len(hide_topics) else self.e.ranking(s)
         ranked = self._allowed(ranked, only_topics, hide_topics)
         if diverse and len(ranked) > k:
@@ -60,15 +60,17 @@ class Recommender:
         order = [] if diverse else explain_order([self.e.detail(s, p) for p in ranked[:5]])
         return {"papers": self._explained(s, ranked), "order": order}
 
-    def by_interest(self, history=(), keywords="", topics=(), k=10):
+    def by_interest(self, history=(), keywords="", topics=(), k=10, exclude_user=None, dismissed=(), hide_topics=()):
         """4.1: only what the text says. The researcher can add keywords and topics to the profile."""
         e, score = self.e, np.zeros(self.e.x.shape[1])
         blocked, state = np.zeros(len(score), bool), None
         if len(history):
-            state = e.prepare(history)
+            state = e.prepare(history, exclude_user, dismissed)
             w = np.array([state.weights[COMPONENTS.index(c)] or 0.05 for c in TEXT])
             score += (w / w.sum()) @ state.scores[[COMPONENTS.index(c) for c in TEXT]]
             blocked = state.blocked
+        blocked = blocked | np.isin(e.topic, list(hide_topics))
+        blocked[np.asarray(dismissed, dtype=int)] = True
         q = e.vectorizer.transform([keywords]) if keywords.strip() else None
         match = (q @ e.by_term).toarray().ravel() if q is not None and q.nnz else None
         if match is not None:
@@ -89,12 +91,13 @@ class Recommender:
             row["reasons"] = extra + text_rules
         return {"papers": out}
 
-    def trending(self, history=(), k=10, per_topic=3):
+    def trending(self, history=(), k=10, per_topic=3, exclude_user=None, dismissed=(), hide_topics=()):
         """4.2: newest papers of the topics that are growing significantly."""
         rising = self.trends["rising"]
-        s = self.e.prepare(history) if len(history) else None
+        s = self.e.prepare(history, exclude_user, dismissed) if len(history) else None
         value = s.total if s else self.e.popularity.astype(float)
-        blocked = s.blocked if s else np.zeros(len(value), bool)
+        blocked = (s.blocked if s else np.zeros(len(value), bool)) | np.isin(self.e.topic, list(hide_topics))
+        blocked[np.asarray(dismissed, dtype=int)] = True
         picks = []
         for t in rising:
             pool = np.flatnonzero(self.recent & (self.e.topic == t["topic"]) & ~blocked)
@@ -106,10 +109,11 @@ class Recommender:
                 f"{t['name']} is growing: from {t['before_%']}% to {t['recent_%']}% of the papers added to CiteULike."})
         return {"topics": rising, "papers": rows}
 
-    def discover(self, history, n_topics=3, per_topic=3):
+    def discover(self, history, n_topics=3, per_topic=3, exclude_user=None, dismissed=(), hide_topics=()):
         """4.3: topics the researcher does not read yet, and the best entry papers."""
-        s = self.e.prepare(history)
+        s = self.e.prepare(history, exclude_user, dismissed)
         score = self.discovery.score(s.history)
+        score[list(hide_topics)] = -np.inf
         read = np.unique(self.e.topic[s.history])
         out = []
         for t in np.argsort(-score, kind="stable")[:n_topics]:
@@ -129,10 +133,25 @@ class Recommender:
         has = lambda t: np.asarray(self.e.x[:, self.e.topic == t].sum(1)).ravel() > 0
         return int((has(a) & has(b)).sum())
 
-    def cold_start(self, topics=(), k=10):
+    def compare(self, history, k=10, exclude_user=None, dismissed=()):
+        """The three required approaches side by side, for the same person."""
+        s = self.e.prepare(history, exclude_user, dismissed)
+        parts = {"content": ("tfidf",), "collaborative": ("als",), "hybrid": COMPONENTS}
+        out = {}
+        for name, used in parts.items():
+            w = s.weights if name == "hybrid" else np.isin(COMPONENTS, used).astype(float)
+            value = np.where(s.blocked, -np.inf, w @ s.scores)
+            out[name] = [self.paper(p) for p in np.argsort(-value, kind="stable")[:k]]
+        ids = {n: {p["id"] for p in rows} for n, rows in out.items()}
+        return {"lists": out, "shared_content_collaborative": len(ids["content"] & ids["collaborative"]),
+                "hybrid_from_content": len(ids["hybrid"] & ids["content"]),
+                "hybrid_from_collaborative": len(ids["hybrid"] & ids["collaborative"])}
+
+    def cold_start(self, topics=(), k=10, dismissed=()):
         """4.4: nothing saved yet. Popular papers, inside the chosen topics if there are any."""
         e = self.e
-        ids = st.popular_in_topics(e.popularity, e.topic, topics, k=k) if len(topics) else st.popular(e.popularity, k=k)
+        ids = (st.popular_in_topics(e.popularity, e.topic, topics, dismissed, k) if len(topics)
+               else st.popular(e.popularity, dismissed, k))
         rows = []
         for p in ids:
             row = self.paper(p)

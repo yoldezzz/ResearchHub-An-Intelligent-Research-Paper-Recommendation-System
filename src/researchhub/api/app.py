@@ -1,0 +1,314 @@
+"""FastAPI application. Run: python -m uvicorn researchhub.api.app:app --app-dir src"""
+import json
+import re
+import sqlite3
+import time
+from contextlib import asynccontextmanager
+from typing import Annotated, Literal
+
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field, StringConstraints
+from scipy import sparse
+
+from .. import config
+from . import security
+from .database import Database
+
+# Real researchers of the dataset (anonymous there), used to demonstrate different profiles
+DEMOS = {"recsys": (16, "Recommender systems researcher"), "neuro": (62, "Neuroscience researcher"),
+         "vision": (199, "Computer vision researcher"), "genetics": (54, "Human genetics researcher"),
+         "social": (268, "Online communities researcher")}
+N_PAPERS, N_TOPICS = 16980, 60
+Username = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=30, pattern=r"^[A-Za-z0-9_.-]+$")]
+Keyword = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=60)]
+TopicId = Annotated[int, Field(ge=0, lt=N_TOPICS)]
+
+
+class Register(BaseModel):
+    username: Username
+    password: Annotated[str, StringConstraints(min_length=8, max_length=128)]
+    display_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
+
+
+class Login(BaseModel):
+    username: str = Field(max_length=30)
+    password: str = Field(max_length=128)
+
+
+class LibraryEntry(BaseModel):
+    is_read: bool = False
+
+
+class Interests(BaseModel):
+    topics: list[TopicId] = Field(default=[], max_length=20)
+    hidden_topics: list[TopicId] = Field(default=[], max_length=40)
+    keywords: list[Keyword] = Field(default=[], max_length=20)
+
+
+def build_service():
+    from ..engine import Engine
+    from ..service import Recommender
+    return Recommender(Engine(sparse.load_npz(config.PROCESSED / "interactions.npz"), "app"))
+
+
+def create_app(db: Database | None = None, service=None) -> FastAPI:
+    @asynccontextmanager
+    async def lifespan(app):
+        app.state.db = db or Database()
+        if not app.state.db.catalog_path.exists():
+            raise RuntimeError("catalog.db is missing: run python scripts/build_database.py")
+        app.state.service = service or build_service()
+        yield
+
+    app = FastAPI(title="ResearchHub API", version="1.0", lifespan=lifespan,
+                  description="Explainable research paper recommendations on CiteULike-a.")
+
+    # ------------------------------------------------------------ dependencies
+    def database(request: Request) -> Database:
+        return request.app.state.db
+
+    def recommender(request: Request):
+        return request.app.state.service
+
+    DB, Service = Annotated[Database, Depends(database)], Annotated[object, Depends(recommender)]
+
+    def current_user(db: DB, authorization: Annotated[str, Header()] = "") -> dict:
+        scheme, _, token = authorization.partition(" ")
+        if scheme.lower() == "bearer" and token:
+            with db.app() as c:
+                row = c.execute("SELECT u.id, u.username, u.display_name, u.dataset_row FROM sessions s JOIN users u ON u.id = s.user_id "
+                                "WHERE s.token_hash = ? AND s.expires_at > ?", (security.token_hash(token), int(time.time()))).fetchone()
+            if row:
+                return {**dict(row), "token": token}
+        raise HTTPException(401, "Please log in.", {"WWW-Authenticate": "Bearer"})
+
+    User = Annotated[dict, Depends(current_user)]
+    PaperId = Annotated[int, Field(ge=0, lt=N_PAPERS)]
+
+    def context(db, user) -> dict:
+        """Everything the strategies need to know about the person."""
+        with db.app() as c:
+            ids = lambda t: [r[0] for r in c.execute(f"SELECT paper_id FROM {t} WHERE user_id = ?", (user["id"],))]
+            history, dismissed = ids("library"), ids("dismissed")
+            prefs = c.execute("SELECT kind, value FROM interests WHERE user_id = ? ORDER BY rowid", (user["id"],)).fetchall()
+        pick = lambda k: [r["value"] for r in prefs if r["kind"] == k]
+        return {"history": history, "dismissed": dismissed, "topics": list(map(int, pick("topic"))),
+                "hidden": list(map(int, pick("hidden_topic"))), "keywords": pick("keyword")}
+
+    def open_session(c, user_id: int) -> str:
+        token, hashed, expires = security.new_token()
+        c.execute("DELETE FROM sessions WHERE expires_at < ?", (int(time.time()),))
+        c.execute("INSERT INTO sessions VALUES (?, ?, ?)", (hashed, user_id, expires))
+        return token
+
+    # ------------------------------------------------------------ accounts
+    @app.post("/api/auth/register", status_code=201, tags=["accounts"])
+    def register(body: Register, db: DB):
+        try:
+            with db.app() as c:
+                uid = c.execute("INSERT INTO users(username, display_name, password_hash) VALUES (?, ?, ?)",
+                                (body.username, body.display_name, security.hash_password(body.password))).lastrowid
+                return {"token": open_session(c, uid), "display_name": body.display_name}
+        except sqlite3.IntegrityError:
+            raise HTTPException(409, "This username is already taken.")
+
+    @app.post("/api/auth/login", tags=["accounts"])
+    def login(body: Login, db: DB):
+        with db.app() as c:
+            row = c.execute("SELECT id, display_name, password_hash FROM users WHERE username = ?", (body.username.strip(),)).fetchone()
+            ok = security.check_password(body.password, row["password_hash"] if row else security.DUMMY)
+            if not (row and ok):
+                raise HTTPException(401, "Wrong username or password.")
+            return {"token": open_session(c, row["id"]), "display_name": row["display_name"]}
+
+    @app.get("/api/auth/demos", tags=["accounts"])
+    def demos():
+        return [{"key": k, "name": name} for k, (_, name) in DEMOS.items()]
+
+    @app.post("/api/auth/demo/{key}", tags=["accounts"])
+    def demo(key: str, db: DB, service: Service):
+        """A fresh private copy of a dataset researcher, so that visitors never share changes."""
+        if key not in DEMOS:
+            raise HTTPException(404, "Unknown demo profile.")
+        row, name = DEMOS[key]
+        with db.app() as c:
+            c.execute("DELETE FROM users WHERE dataset_row IS NOT NULL AND id NOT IN (SELECT user_id FROM sessions WHERE expires_at > ?)",
+                      (int(time.time()),))
+            uid = c.execute("INSERT INTO users(username, display_name, password_hash, dataset_row) VALUES (?, ?, ?, ?)",
+                            (f"demo-{key}-{security.secrets.token_hex(6)}", name, security.hash_password(security.secrets.token_hex(16)), row)).lastrowid
+            c.executemany("INSERT INTO library(user_id, paper_id, is_read) VALUES (?, ?, 1)",
+                          [(uid, int(p)) for p in service.e.x[row].indices])
+            return {"token": open_session(c, uid), "display_name": name}
+
+    @app.post("/api/auth/logout", status_code=204, tags=["accounts"])
+    def logout(user: User, db: DB):
+        with db.app() as c:
+            c.execute("DELETE FROM sessions WHERE token_hash = ?", (security.token_hash(user["token"]),))
+
+    # ------------------------------------------------------------ profile
+    @app.get("/api/profile", tags=["profile"])
+    def profile(user: User, db: DB, service: Service):
+        """Declared interests, and the interests detected from the saved papers."""
+        ctx = context(db, user)
+        detected = None
+        if ctx["history"]:
+            detected = service.e.interests_of(service.e.prepare(ctx["history"], user["dataset_row"]), 8)
+        return {"username": user["username"], "display_name": user["display_name"], "is_demo": user["dataset_row"] is not None,
+                "saved": len(ctx["history"]), "detected": detected,
+                "interests": {"topics": ctx["topics"], "hidden_topics": ctx["hidden"], "keywords": ctx["keywords"]}}
+
+    @app.put("/api/interests", tags=["profile"])
+    def set_interests(body: Interests, user: User, db: DB):
+        both = set(body.topics) & set(body.hidden_topics)
+        if both:
+            raise HTTPException(422, "A topic cannot be both chosen and hidden.")
+        rows = [("topic", str(t)) for t in dict.fromkeys(body.topics)] + [("hidden_topic", str(t)) for t in dict.fromkeys(body.hidden_topics)]
+        rows += [("keyword", k) for k in dict.fromkeys(k.lower() for k in body.keywords)]
+        with db.app() as c:
+            c.execute("DELETE FROM interests WHERE user_id = ?", (user["id"],))
+            c.executemany("INSERT INTO interests VALUES (?, ?, ?)", [(user["id"], *r) for r in rows])
+        return {"saved": len(rows)}
+
+    @app.get("/api/library", tags=["profile"])
+    def library(user: User, db: DB, service: Service):
+        with db.app() as c:
+            rows = c.execute("SELECT paper_id, is_read, added_at FROM library WHERE user_id = ? ORDER BY added_at DESC, paper_id", (user["id"],)).fetchall()
+        return [{**service.paper(r["paper_id"]), "is_read": bool(r["is_read"]), "added_at": r["added_at"]} for r in rows]
+
+    @app.put("/api/library/{paper_id}", tags=["profile"])
+    def save(paper_id: PaperId, body: LibraryEntry, user: User, db: DB):
+        with db.app() as c:
+            c.execute("INSERT INTO library(user_id, paper_id, is_read) VALUES (?, ?, ?) "
+                      "ON CONFLICT(user_id, paper_id) DO UPDATE SET is_read = excluded.is_read", (user["id"], paper_id, body.is_read))
+            c.execute("DELETE FROM dismissed WHERE user_id = ? AND paper_id = ?", (user["id"], paper_id))
+        return {"paper_id": paper_id, "is_read": body.is_read}
+
+    @app.delete("/api/library/{paper_id}", status_code=204, tags=["profile"])
+    def unsave(paper_id: PaperId, user: User, db: DB):
+        with db.app() as c:
+            c.execute("DELETE FROM library WHERE user_id = ? AND paper_id = ?", (user["id"], paper_id))
+
+    @app.put("/api/dismissed/{paper_id}", status_code=204, tags=["profile"])
+    def dismiss(paper_id: PaperId, user: User, db: DB):
+        """'Not interested': never recommend this paper again."""
+        with db.app() as c:
+            c.execute("INSERT OR IGNORE INTO dismissed VALUES (?, ?)", (user["id"], paper_id))
+
+    @app.delete("/api/dismissed/{paper_id}", status_code=204, tags=["profile"])
+    def undismiss(paper_id: PaperId, user: User, db: DB):
+        with db.app() as c:
+            c.execute("DELETE FROM dismissed WHERE user_id = ? AND paper_id = ?", (user["id"], paper_id))
+
+    # ------------------------------------------------------------ papers
+    @app.get("/api/topics", tags=["papers"])
+    def topics(service: Service):
+        return service.e.topics
+
+    @app.get("/api/papers", tags=["papers"])
+    def search(db: DB, service: Service, q: Annotated[str, Query(max_length=200)] = "",
+               topic: Annotated[int | None, Query(ge=0, lt=N_TOPICS)] = None, field: Annotated[int | None, Query(ge=0, lt=12)] = None,
+               tag: Annotated[str, Query(max_length=60)] = "", in_title: bool = False,
+               sort: Literal["relevance", "saves", "links", "newest"] = "relevance",
+               page: Annotated[int, Query(ge=1, le=1000)] = 1, size: Annotated[int, Query(ge=1, le=50)] = 20):
+        words = re.findall(r"\w+", q)
+        where, args, table = [], [], "papers p"
+        if words:
+            # every word is quoted, so user input can never be read as FTS syntax; the last one may be unfinished
+            match = " ".join(f'"{w}"' for w in words[:-1]) + f' "{words[-1]}"*'
+            table = "paper_text JOIN papers p ON p.id = paper_text.rowid"
+            where.append("paper_text MATCH ?")
+            args.append(f"title : ({match})" if in_title else match)
+        elif q.strip():
+            return {"total": 0, "page": page, "papers": []}
+        for column, value in (("p.topic", topic), ("p.field", field)):
+            if value is not None:
+                where.append(f"{column} = ?")
+                args.append(value)
+        if tag.strip():
+            where.append("p.id IN (SELECT paper_id FROM paper_tags WHERE tag = ?)")
+            args.append(re.sub(r"[\s-]+", "_", tag.strip().lower()))
+        order = {"saves": "p.saves DESC", "links": "p.links DESC", "newest": "p.added_order DESC",
+                 "relevance": "bm25(paper_text, 5, 1, 3)" if words else "p.saves DESC"}[sort]
+        sql = f"FROM {table}" + (" WHERE " + " AND ".join(where) if where else "")
+        with db.catalog() as c:
+            total = c.execute(f"SELECT COUNT(*) {sql}", args).fetchone()[0]
+            rows = c.execute(f"SELECT p.id, substr(p.abstract, 1, 280) AS snippet {sql} ORDER BY {order}, p.id LIMIT ? OFFSET ?",
+                             (*args, size, (page - 1) * size)).fetchall()
+        return {"total": total, "page": page, "papers": [{**service.paper(r["id"]), "snippet": r["snippet"]} for r in rows]}
+
+    @app.get("/api/papers/{paper_id}", tags=["papers"])
+    def paper(paper_id: PaperId, db: DB, service: Service):
+        e = service.e
+        with db.catalog() as c:
+            abstract = c.execute("SELECT abstract FROM papers WHERE id = ?", (paper_id,)).fetchone()[0]
+            tags = [r[0] for r in c.execute("SELECT tag FROM paper_tags WHERE paper_id = ? ORDER BY tag LIMIT 30", (paper_id,))]
+            linked = [r[0] for r in c.execute("SELECT other_id FROM citations WHERE paper_id = ?", (paper_id,))]
+        similarity = e.emb @ e.emb[paper_id]
+        near = [int(p) for p in (-similarity).argsort()[:12] if e.work[p] != e.work[paper_id]][:6]
+        linked.sort(key=lambda p: -service.links[p])
+        return {**service.paper(paper_id), "abstract": abstract, "tags": tags, "similar": [service.paper(p) for p in near],
+                "linked": [service.paper(p) for p in linked[:10]]}
+
+    @app.get("/api/connected", tags=["papers"])
+    def connected(service: Service, topic: Annotated[int | None, Query(ge=0, lt=N_TOPICS)] = None):
+        return service.most_connected(10, topic)
+
+    # ------------------------------------------------------------ recommendations
+    Size = Annotated[int, Query(ge=1, le=30)]
+
+    @app.get("/api/recommendations/for-you", tags=["recommendations"])
+    def for_you(user: User, db: DB, service: Service, k: Size = 10, diverse: bool = False,
+                topic: Annotated[list[TopicId], Query(max_length=20)] = []):
+        """Hybrid list. A person without saved papers gets the cold-start list instead."""
+        ctx = context(db, user)
+        if not ctx["history"]:
+            return {"mode": "cold_start", "order": [], **service.cold_start(topic or ctx["topics"], k, ctx["dismissed"])}
+        return {"mode": "hybrid", **service.for_you(ctx["history"], k, diverse, topic, ctx["hidden"], user["dataset_row"], ctx["dismissed"])}
+
+    @app.get("/api/recommendations/interests", tags=["recommendations"])
+    def interests(user: User, db: DB, service: Service, k: Size = 10):
+        ctx = context(db, user)
+        try:
+            return service.by_interest(ctx["history"], " ".join(ctx["keywords"]), ctx["topics"], k, user["dataset_row"], ctx["dismissed"], ctx["hidden"])
+        except ValueError:
+            raise HTTPException(409, "Save a paper, or add topics or keywords found in the papers, to get interest-based results.")
+
+    @app.get("/api/recommendations/trending", tags=["recommendations"])
+    def trending(user: User, db: DB, service: Service, k: Size = 10):
+        ctx = context(db, user)
+        return service.trending(ctx["history"], k, 3, user["dataset_row"], ctx["dismissed"], ctx["hidden"])
+
+    @app.get("/api/recommendations/discover", tags=["recommendations"])
+    def discover(user: User, db: DB, service: Service):
+        ctx = context(db, user)
+        if not ctx["history"]:
+            raise HTTPException(409, "Save at least one paper to discover topics near your interests.")
+        return service.discover(ctx["history"], 3, 3, user["dataset_row"], ctx["dismissed"], ctx["hidden"])
+
+    @app.get("/api/recommendations/compare", tags=["recommendations"])
+    def compare(user: User, db: DB, service: Service, k: Size = 10):
+        ctx = context(db, user)
+        if not ctx["history"]:
+            raise HTTPException(409, "Save at least one paper to compare the approaches.")
+        return service.compare(ctx["history"], k, user["dataset_row"], ctx["dismissed"])
+
+    # ------------------------------------------------------------ dashboard
+    @app.get("/api/dashboard", tags=["dashboard"])
+    def dashboard():
+        """Measured results only, read from the files written by the evaluation scripts."""
+        read = lambda n: json.loads((config.ROOT / "reports" / f"{n}.json").read_text(encoding="utf-8"))
+        return {"dataset": read("eda_summary"), "quality": read("system_quality"), "speed": read("system_speed"),
+                "trends": read("strategy_trends"), "cold_start": read("strategy_coldstart"), "breadth": read("researcher_breadth")}
+
+    @app.get("/api/health", tags=["dashboard"])
+    def health(service: Service):
+        return {"status": "ok", "papers": len(service.e.titles)}
+
+    site = config.ROOT / "frontend" / "dist"
+    if site.exists():
+        app.mount("/", StaticFiles(directory=site, html=True), name="site")
+    return app
+
+
+app = create_app()
