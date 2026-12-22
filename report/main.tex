@@ -1,0 +1,662 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,fit,arrows.meta,shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+\captionsetup{font=small,labelfont=bf}
+\setlist{nosep,leftmargin=1.4em}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\definecolor{accent}{HTML}{14594A}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\title{\textbf{ResearchHub}\\[0.3em]\large An Intelligent Research Paper Recommendation System}
+\author{Yoldez Nouira\\[0.2em]\normalsize Tunis Business School\\
+\normalsize Machine Learning course project, Prof.\ Dr.\ Montassar Ben Messaoud}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent ResearchHub recommends scientific papers from the papers a researcher has already saved. It is built on CiteULike-a:
+5,551 researchers, 16,980 papers and 204,986 bookmarks. We compare nine individual models (popularity, content-based, collaborative and
+deep learning) and several hybrids with the same protocol. The best model, a hybrid whose weights depend on how much is known about the
+researcher, reaches an NDCG@10 of 0.279, against 0.261 for the best single model, matrix factorization. The difference is
+statistically significant. The system also explains each recommendation with rules based on the model's own evidence, implements the
+five advanced strategies of the assignment, and runs as a web application with separate views for readers and for the
+administrator. We report what could not be measured, mainly because the dataset has no dates, authors or negative feedback.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%======================================================================
+\section{Introduction and problem definition}
+
+Researchers cannot read everything that is published. A search engine helps when they know what to look for; a recommender system
+helps when they do not. ResearchHub answers three questions: which papers fit my interests, which topics are gaining attention, and what
+could I explore beyond my usual subjects?
+
+\textbf{Task.} We know which papers each researcher has bookmarked. The system must rank the papers they have not
+bookmarked and return the ten most relevant ones. Bookmarks are \emph{implicit feedback}: they show what a person liked, never what they
+disliked. A missing bookmark may mean ``not interested'' or ``never seen''.
+
+\textbf{Contributions.} The project reuses published methods, open-source libraries and pretrained language models. Our own work is:
+\begin{itemize}
+  \item a documented cleaning and splitting of the dataset, with tests against leakage between training and test data;
+  \item our own implementation of the recommendation models, the hybrid and the metrics, checked against reference libraries;
+  \item a comparison of content-based, collaborative, deep and hybrid approaches, for accuracy and for system performance;
+  \item explanations taken from the model's evidence, with a test showing that they match what drives the score;
+  \item five advanced strategies and a working web application.
+\end{itemize}
+
+\textbf{Related work.} CiteULike data was used for paper recommendation by Wang and Blei~\cite{wangblei2011}, who combined matrix
+factorization with topic models. The version used here was released with~\cite{wang2013}. Collaborative Deep Learning~\cite{wang2015}
+later learned the text representation jointly with the factors. Our hybrid follows the same idea, combining text and behaviour, with a
+simpler and more explainable method. We also follow the warning of Ferrari Dacrema et al.~\cite{dacrema2019} that well-tuned simple
+methods often beat neural ones: every baseline is tuned, not only our final model.
+
+%======================================================================
+\section{Dataset description and exploration}
+
+\subsection{Files and size}
+
+CiteULike was a website where researchers saved and tagged papers. The dataset~\cite{wang2013} provides the bookmarks, the title and
+abstract of each paper, user tags and citation links between papers. Table~\ref{tab:data} gives its size.
+
+\begin{table}[H]\centering\small
+\caption{CiteULike-a after loading.}\label{tab:data}
+\begin{tabular}{lr@{\hspace{2.5em}}lr}
+\toprule
+Researchers & 5,551 & Bookmarks per researcher (median / mean) & 22 / 36.9 \\
+Papers & 16,980 & Bookmarks per researcher (min / max) & 10 / 403 \\
+Bookmarks & 204,986 & Bookmarks per paper (median / mean) & 9 / 12.1 \\
+Empty cells of the matrix & 99.78\% & Bookmarks per paper (min / max) & 1 / 321 \\
+Citation links & 44,661 & Papers without citation link & 5,299 \\
+Raw tags & 46,391 & Tags used on a single paper & 27,283 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Not available:} authors, publication dates, venues, and the time of each bookmark. This has three consequences:
+no filter or explanation by author, no temporal split, and no direct measure of trends.
+
+\subsection{Distributions}
+
+Figure~\ref{fig:dist} shows that most researchers have few bookmarks: 1,510 have only 10 to 14, and 82 have 200 or more. Papers are also
+unequal: the most bookmarked 20\% receive 45\% of all bookmarks. This is less concentrated than in many consumer datasets, and it
+explains why recommending popular papers works very badly here (Section~\ref{sec:results}).
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.8\linewidth]{01_bookmark_distributions.png}
+\caption{Number of bookmarks per researcher and per paper (logarithmic scale).}\label{fig:dist}
+\end{figure}
+
+\subsection{Topics and keywords}
+
+The most frequent tags are \emph{network}, \emph{review}, \emph{bioinformatics} and \emph{evolution} (Figure~\ref{fig:words}): the
+dataset mixes biology and computer science. The most frequent words of the abstracts (\emph{new}, \emph{results}, \emph{information})
+say little about the subject. This justifies TF-IDF, which gives less weight to words found everywhere.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.78\linewidth]{03_topics_keywords.png}
+\caption{Most frequent tags and most frequent words of the abstracts.}\label{fig:words}
+\end{figure}
+
+%======================================================================
+\section{Preprocessing and feature engineering}
+
+\subsection{Data quality}
+
+There are no missing titles or abstracts and no duplicate bookmarks, but we found several other problems (Table~\ref{tab:quality}).
+The first one is the most dangerous: without the correction, each abstract would be attached to the wrong paper, and no error message
+would appear.
+
+\begin{table}[H]\centering\small
+\caption{Problems found and decisions.}\label{tab:quality}
+\begin{tabularx}{\linewidth}{YYY}
+\toprule
+Problem & Decision & Reason \\
+\midrule
+Paper IDs start at 1 in the text file and at 0 elsewhere & Convert to 0 & Otherwise each paper gets another paper's abstract \\
+Mixed text encodings & Decode line by line, then repair & Names with accents stay searchable \\
+LaTeX and HTML remains & Remove known commands and tags only & A general filter would delete text such as ``p$<$a'' \\
+44 abstracts not fully in English & Keep and flag & Their bookmarks are still useful \\
+25 records of an already present work & Keep and link & Avoids recommending a work already read \\
+550 abstracts over 350 words & Keep; TF-IDF reads the first 400 words & Some contain a full article \\
+Tag variants and rare tags & Merge; keep tags on at least 5 papers (6,746) & Rare tags cannot connect papers \\
+Tags such as \texttt{to\_read} & Remove & They describe reading status, not a topic \\
+96 papers citing themselves & Remove these links & No information \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+After cleaning, 3,571 papers have no usable tag.
+
+\subsection{Train, validation and test split}
+
+Without timestamps, a temporal split is impossible. We use a random holdout \emph{per researcher}: about 70\% of each person's bookmarks
+for training, 10\% for validation and 20\% for testing (143,629 / 20,447 / 40,910 bookmarks, fixed random seed).
+Every researcher is therefore evaluated. Automated tests check that no bookmark appears in two parts.
+
+Tags carry a risk of \emph{leakage}. They were written by the people who bookmarked the papers, and the files do not say by whom.
+A tag may therefore reveal a bookmark hidden in the test set. Models using tags are marked with an asterisk and are never chosen as the final
+model.
+
+\subsection{Text features}
+
+\begin{itemize}
+  \item \textbf{TF-IDF}~\cite{salton1988}: title and abstract become a vector of word weights. A word counts more if it is frequent in the paper
+  and rare in the collection.
+  \item \textbf{Embeddings}: a pretrained neural network turns the title and abstract into a vector that represents their meaning, so that two texts
+  can be close without sharing words. We use MiniLM~\cite{minilm2020} through Sentence-Transformers~\cite{sbert2019}
+  (384 numbers per paper) and SPECTER~\cite{specter2020}, trained on scientific papers (768 numbers). Texts are cut at 256 tokens, because
+  no GPU was available.
+\end{itemize}
+
+\subsection{Topics and taxonomy}\label{sec:topics}
+
+The application needs readable subjects, not only vectors. We grouped the MiniLM embeddings with KMeans into 60 topics, extracted the
+characteristic words of each group with class-based TF-IDF~\cite{bertopic2022}, and then grouped the topics into 12 fields with Ward clustering
+(Figure~\ref{fig:map}). We wrote the names by hand from these words. BERTopic gave the same word coherence (0.308--0.310, against 0.309 for KMeans) but left about
+a quarter of the papers without a topic, which the application cannot accept. The median researcher reads papers
+from 6 topics in 3 fields.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.74\linewidth]{step5_topic_map.png}
+\caption{Map of the papers. Close points have similar texts; colours are the 12 fields.}\label{fig:map}
+\end{figure}
+
+\textbf{Classification of papers.} As a complement, logistic regression predicts which of the 50 most common tags a paper would receive, from its text only.
+On 2,682 unseen papers, combining TF-IDF and MiniLM gives a micro F1 of 0.569, against 0.551 and 0.524 for each alone and 0.095 for always predicting the
+most common tag. This could suggest tags for the papers that have none. Conferences cannot be classified without venue data.
+
+%======================================================================
+\section{Recommendation algorithms}\label{sec:algos}
+
+Notation: $x_{ui}=1$ if researcher $u$ saved paper $i$, and 0 otherwise; $I_u$ is the set of papers saved by $u$. Every model gives a
+score to all papers. Papers in $I_u$ are then removed, so that a saved paper is never recommended.
+
+\subsection{Content-based filtering}
+
+The profile of a researcher is the sum of the vectors of their papers, and candidates are ranked by cosine similarity:
+\begin{equation}
+  s(u,i)=\cos\Big(\sum_{j\in I_u} f_j,\; f_i\Big),
+\end{equation}
+where $f_i$ is the TF-IDF vector of paper $i$. With embeddings, one average can hide several interests. We therefore score a candidate by its mean
+similarity to the \emph{five closest} papers of the researcher. We also subtract the mean vector of all papers, because pretrained vectors share a common
+direction. On validation, these two changes raise the NDCG@10 of MiniLM from 0.068 to 0.081 and that of SPECTER from 0.047 to 0.075.
+
+\subsection{Collaborative filtering}
+
+\textbf{User KNN} finds the 50 researchers with the most similar libraries and recommends what they saved. \textbf{Item KNN}~\cite{sarwar2001}
+recommends papers saved by the same people as the researcher's own papers. Both use cosine similarity; we tuned the number of neighbours, a
+penalty for similarities based on few shared bookmarks, and a lower weight for very popular papers or very active users.
+
+\textbf{Matrix factorization} gives each researcher and each paper a vector of hidden factors, $p_u$ and $q_i$, so that $p_u^\top q_i$ is high
+for saved papers. We implemented the implicit-feedback version~\cite{hu2008} with the regularisation of~\cite{rendle2022}:
+\begin{equation}
+  \min_{P,Q}\;\sum_{(u,i):x_{ui}=1}\!(1-p_u^\top q_i)^2+\alpha\sum_{u,i}(p_u^\top q_i)^2
+  +\lambda\Big(\sum_u(|I_u|+\alpha|I|)\lVert p_u\rVert^2+\sum_i(|U_i|+\alpha|U|)\lVert q_i\rVert^2\Big).
+\end{equation}
+Here $|I|$ and $|U|$ are the numbers of papers and researchers, and $U_i$ the researchers who saved $i$. The second term, with a small $\alpha$, says that missing bookmarks are weak
+evidence of no interest. When $Q$ is fixed, each $p_u$ has an exact solution, and vice versa, so the two are updated in turn (alternating least
+squares). The best setting is 400 factors, $\alpha=0.01$ and $\lambda=0.003$, with 10 iterations. Most researchers have far fewer than 400 bookmarks, so we
+use the Woodbury identity to solve a system of the size of their library instead of $400\times400$.
+
+\subsection{Deep learning: LightGCN}
+
+LightGCN~\cite{lightgcn2020} sees the bookmarks as a graph between researchers and papers. Each node has a learned vector, and each layer replaces it
+by a normalised average of its neighbours. After two layers, a researcher is influenced by people who saved the same papers. We train it in PyTorch with a sampled
+softmax loss~\cite{wu2024}, which needs fewer passes over the data than the original loss. The best version has 256
+dimensions and 30 epochs.
+
+\subsection{Hybrid recommendation}\label{sec:hybrid}
+
+The two families make different mistakes. Of the 3,879 correct papers found by TF-IDF, 53\% are missed by matrix factorization. The hybrid combines five
+models in three steps:
+\begin{enumerate}
+  \item \textbf{Candidates:} matrix factorization, user KNN, item KNN, TF-IDF and MiniLM each propose their 150 best papers.
+  \item \textbf{Normalisation:} scores are standardised per researcher, because a cosine and a sum of similarities have different scales.
+  \item \textbf{Fusion:} $s(u,i)=\sum_m w_m(u)\,z_m(u,i)$, with weights chosen on validation data.
+\end{enumerate}
+
+In the \textbf{adaptive} version, the weights depend on the number of known bookmarks (Table~\ref{tab:weights}). The less the system knows about a person,
+the more it relies on text.
+
+\begin{table}[H]\centering\small
+\caption{Weights of the adaptive hybrid, learned on validation data (rounded).}\label{tab:weights}
+\begin{tabular}{lrrr}
+\toprule
+Known bookmarks & under 12 & 12 to 24 & 25 or more \\
+\midrule
+Matrix factorization & 46\% & 54\% & 50\% \\
+User KNN & 10\% & 7\% & 12\% \\
+Item KNN & 2\% & 13\% & 14\% \\
+TF-IDF & 34\% & 25\% & 14\% \\
+MiniLM & 10\% & 0\% & 9\% \\
+\midrule
+Text in total & 43\% & 25\% & 23\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Advantages and limits of each approach}
+
+\begin{table}[H]\centering\small
+\caption{Qualitative comparison of the approaches.}\label{tab:pros}
+\begin{tabularx}{\linewidth}{lYY}
+\toprule
+Approach & Advantages & Limits \\
+\midrule
+Content-based & Works for papers nobody has saved; easy to explain & Stays close to known subjects; ignores the opinion of others \\
+Collaborative & Most accurate single models; finds links that text does not show & Cannot recommend a paper without bookmarks; weak for new users \\
+Hybrid & Best accuracy; still works when one signal is weak & Slower, uses more memory, more settings to tune \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%======================================================================
+\section{Experimental protocol}
+
+\begin{enumerate}
+  \item Settings are chosen on the validation set, by NDCG@10.
+  \item Each model is trained again with its best settings on training and validation data.
+  \item It is scored once on the test set, for all 5,551 researchers. All papers of the collection are ranked, not a sample.
+\end{enumerate}
+
+\textbf{Quality metrics at $K=10$.} \emph{Precision}: share of the ten papers that are relevant. \emph{Recall}: share of the hidden papers that are found.
+\emph{NDCG}~\cite{jarvelin2002}: rewards relevant papers placed near the top. \emph{MAP}: mean precision at the position of each relevant paper, divided by $\min(K,\text{number of relevant papers})$.
+\emph{MRR}: inverse of the position of the first relevant paper. Our implementation of precision, recall, NDCG and MRR is tested against the
+\texttt{ranx} library~\cite{ranx2022}, and MAP against an example computed by hand.
+
+\textbf{System metrics.} \emph{Coverage}: share of the collection recommended to at least one person. \emph{Diversity}: one minus the mean TF-IDF similarity between the
+ten papers. \emph{Novelty}: mean of $-\log_2$ of the share of researchers who saved the paper; higher means less obvious. We also measure
+response time, throughput, memory, and how they change with the size of the data.
+
+\textbf{Uncertainty.} We give 95\% bootstrap confidence intervals. Two models are compared on the same researchers (paired differences).
+
+\textbf{Reading the scores.} A paper counts as correct only if the researcher really bookmarked it. A good recommendation they never saw counts as
+an error, so absolute values are pessimistic. They are only comparable with work using the same split and the same $K$.
+
+%======================================================================
+\section{Results and comparative analysis}\label{sec:results}
+
+\subsection{Recommendation quality}
+
+\begin{table}[H]\centering\small
+\caption{Test results, $K=10$, all 5,551 researchers. * uses tags, possible leakage.}\label{tab:results}
+\begin{tabular}{llrrrrr}
+\toprule
+Family & Model & P & R & NDCG & MAP & MRR \\
+\midrule
+Baseline & Popularity & 0.0078 & 0.0124 & 0.0122 & 0.0053 & 0.0273 \\
+\midrule
+Content & SPECTER & 0.0659 & 0.1216 & 0.1118 & 0.0609 & 0.1895 \\
+ & TF-IDF & 0.0699 & 0.1291 & 0.1185 & 0.0637 & 0.2034 \\
+ & MiniLM & 0.0721 & 0.1345 & 0.1227 & 0.0673 & 0.2057 \\
+ & TF-IDF + tags* & 0.0915 & 0.1597 & 0.1567 & 0.0901 & 0.2659 \\
+\midrule
+Collaborative & Item KNN & 0.1382 & 0.2195 & 0.2305 & 0.1609 & 0.3407 \\
+ & User KNN & 0.1435 & 0.2279 & 0.2389 & 0.1634 & 0.3599 \\
+ & LightGCN (deep) & 0.1469 & 0.2372 & 0.2446 & 0.1630 & 0.3711 \\
+ & Matrix factorization & 0.1569 & 0.2514 & 0.2610 & 0.1806 & 0.3847 \\
+\midrule
+Hybrid & Matrix factorization + TF-IDF & 0.1600 & 0.2617 & 0.2662 & 0.1786 & 0.3951 \\
+ & Collaborative models only (no text) & 0.1605 & 0.2570 & 0.2698 & 0.1888 & 0.3995 \\
+ & Rank fusion~\cite{rrf2009} & 0.1632 & 0.2657 & 0.2746 & 0.1882 & 0.4071 \\
+ & Five models, fixed weights & 0.1623 & 0.2655 & 0.2759 & 0.1892 & 0.4131 \\
+ & Five models + tags* & 0.1643 & 0.2705 & 0.2780 & 0.1894 & 0.4148 \\
+ & \textbf{Five models, adaptive (final)} & \textbf{0.1649} & \textbf{0.2689} & \textbf{0.2785} & \textbf{0.1927} & \textbf{0.4125} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{The adaptive hybrid is the best model without tags on all five metrics.} Its NDCG@10 is 0.017 above matrix factorization
+  (95\% interval 0.015 to 0.020). On average, 1.6 of the 10 papers are among the hidden bookmarks. The version with tags has slightly higher recall and
+  MRR, but this may come from leakage.
+  \item \textbf{Text adds real information.} The five-model hybrid beats the mix of collaborative models by 0.006 (0.003 to 0.009).
+  \item \textbf{Collaborative models beat content models.} This is expected here, since everyone has at least ten bookmarks. It says nothing about new users.
+  \item \textbf{Deep learning does not win.} Matrix factorization stays ahead of LightGCN (difference 0.013 to 0.020), which agrees
+  with~\cite{dacrema2019}. LightGCN was, however, tuned on fewer settings (6 against 35).
+  \item \textbf{Embeddings and TF-IDF are nearly equal.} MiniLM leads by 0.004, which is negligible in practice. SPECTER is the weakest,
+  although it was trained on scientific papers. It learned citation links rather than shared readers, which may explain this; we did not test it.
+\end{itemize}
+
+\textbf{Who benefits?} The hybrid helps every group (Figure~\ref{fig:activity}), and most of all people with little history: +8.8\% with at most 12 known bookmarks,
+against +3.2\% above 60.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.56\linewidth]{step4_by_activity.png}
+\caption{NDCG@10 by number of known bookmarks.}\label{fig:activity}
+\end{figure}
+
+\subsection{Coverage, diversity and novelty}
+
+\begin{table}[H]\centering\small
+\caption{Beyond accuracy, test set.}\label{tab:beyond}
+\begin{tabular}{lrrrr}
+\toprule
+Model & NDCG@10 & Coverage & Diversity & Novelty (bits) \\
+\midrule
+Adaptive hybrid & \textbf{0.2785} & 68.2\% & 0.909 & 8.53 \\
+Matrix factorization & 0.2610 & 69.7\% & 0.929 & 8.55 \\
+LightGCN & 0.2446 & 67.1\% & 0.929 & 8.45 \\
+User KNN & 0.2389 & 52.1\% & 0.929 & 7.88 \\
+Item KNN & 0.2305 & \textbf{72.5\%} & 0.924 & 9.06 \\
+MiniLM & 0.1227 & 54.0\% & 0.868 & 9.19 \\
+TF-IDF & 0.1185 & 57.5\% & 0.857 & \textbf{9.25} \\
+SPECTER & 0.1118 & 52.0\% & 0.875 & \textbf{9.25} \\
+Popularity & 0.0122 & 0.1\% & \textbf{0.944} & 5.15 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+No model wins everywhere. Item KNN reaches the largest part of the collection. Text models suggest the least known papers, but their lists are the most
+repetitive. User KNN favours popular papers. Popularity shows why diversity must not be read alone: its list is the most diverse and by far the least useful.
+
+\subsection{Response time, throughput, memory and scalability}
+
+\begin{table}[H]\centering\small
+\caption{Speed and memory. Laptop with an Intel i7-1355U, 7.6\,GB of RAM and no GPU, running on battery.}\label{tab:speed}
+\begin{tabular}{lrrrrr}
+\toprule
+Model & Training & Memory & Median & 95th percentile & Researchers/s \\
+ & (s) & (MB) & (ms) & (ms) & (in batch) \\
+\midrule
+User KNN & 0.4 & 2.2 & 0.7 & 1.4 & 2,900 \\
+Item KNN & 1.8 & 55.3 & 0.9 & 1.5 & 1,534 \\
+Matrix factorization & 27.6 & 36.0 & 3.2 & 3.7 & 2,104 \\
+TF-IDF & 0.8 & 112.8 & 4.4 & 6.4 & 284 \\
+MiniLM & 0.1 & 34.6 & 15.3 & 41.1 & 59 \\
+Hybrid, five models & 30.7 & 240.9 & 28.4 & 51.5 & 32 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The training time of MiniLM does not include computing the embeddings, which is done once. The hybrid is about nine times slower than matrix factorization, but 28\,ms is not noticeable on a web page.
+
+\begin{table}[H]\centering\small
+\caption{Scalability on random subsets of researchers and papers.}\label{tab:scale}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Training (s)} & \multicolumn{3}{c}{Memory (MB)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Share of the data & 25\% & 50\% & 100\% & 25\% & 50\% & 100\% \\
+Bookmarks & 10,296 & 40,629 & 164,076 & 10,296 & 40,629 & 164,076 \\
+\midrule
+Matrix factorization & 6.36 & 10.02 & 26.25 & 9.0 & 18.0 & 36.0 \\
+Item KNN & 0.03 & 0.21 & 1.71 & 1.2 & 8.8 & 55.3 \\
+User KNN & 0.01 & 0.08 & 0.46 & 0.2 & 0.9 & 2.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+From 50\% to 100\%, the memory of matrix factorization doubles, while that of item KNN is multiplied by about six. On a much larger collection, item KNN would be the first
+problem. Response times stay below 3\,ms for these three models at every size.
+
+\subsection{Which model for which need?}
+
+\begin{table}[H]\centering\small
+\caption{Strongest approach by criterion.}\label{tab:best}
+\begin{tabularx}{\linewidth}{lYY}
+\toprule
+Criterion & Strongest & Price to pay \\
+\midrule
+Accuracy & Adaptive hybrid & Slowest and largest \\
+Speed and memory & User KNN & Lower coverage, favours popular papers \\
+Coverage & Item KNN & Memory grows fastest \\
+Novelty & TF-IDF, SPECTER & Less than half the NDCG of the hybrid \\
+Accuracy for its cost & Matrix factorization & Cannot recommend papers without bookmarks \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+We chose the adaptive hybrid for the application because its response time is acceptable and accuracy matters most.
+
+%======================================================================
+\section{Explainable recommendations}
+
+\subsection{From evidence to sentences}
+
+The system follows the workflow of the assignment: generate the list, identify what each paper has in common with the researcher, turn it into
+sentences, and display them. Explanations use fixed rules (Table~\ref{tab:rules}), not a language model, so they cannot invent facts.
+
+\begin{table}[H]\centering\small
+\caption{Main explanation rules. The sentences are those shown to readers.}\label{tab:rules}
+\begin{tabularx}{\linewidth}{lYY}
+\toprule
+Source & Condition & Example of sentence \\
+\midrule
+Matrix factorization & A saved paper gives over 15\% of the score & Because you liked \emph{X} \\
+User KNN & At least 2 of the 50 closest researchers saved it & 6 readers with your taste saved it \\
+Item KNN & At least 2 people saved both papers & Often read together with \emph{X} \\
+TF-IDF & At least 2 informative words in common & It's about product and reviews, like your papers \\
+MiniLM & Similarity of at least 0.35 & Very close to \emph{X}, which you saved \\
+Declared interest & The reader follows the topic & Because you follow Machine Learning \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Matrix factorization is usually hard to explain. Following Hu et al.~\cite{hu2008}, we split its score exactly into one contribution per saved paper, which shows
+the papers that caused the recommendation. Topic and citation links are true facts that the model does not use, so they are only shown as supporting information.
+
+\textbf{Order of the top five.} The hybrid score is a sum, so the gap between two papers can also be split exactly. For a researcher interested in recommender systems, the
+administrator sees: ``\#2 is above \#3 because of similarity of the text to your papers (+0.68), although it is weaker on what similar researchers saved ($-0.03$).''
+
+\subsection{Do the explanations match the model?}
+
+On 8,000 recommendations for 800 researchers, 99.9\% have at least one reason coming from the model. We then tested fidelity on 250 researchers: we removed the papers named in the
+explanation from the history and computed the score again. The score fell by 2.03 on average, against a rise of 0.26 when removing the same number of other papers. The drop was
+larger for the named papers in all 250 cases (Wilcoxon test, $p<0.001$). The papers we name are therefore those that drive the result. This does not prove that readers find the explanations useful;
+that would need a user study.
+
+%======================================================================
+\section{Advanced recommendation strategies}
+
+The assignment asks for at least two strategies. All five are implemented on top of the hybrid engine.
+
+\subsection{Interest-based}
+
+This list uses only the text models and the interests that the researcher can see and edit: followed topics, hidden topics and keywords. The accuracy of the text models alone is given in
+Table~\ref{tab:results}. The effect of manual keywords was not measured, because the dataset contains none.
+
+\subsection{Trend-based}\label{sec:trends}
+
+\textbf{Problem:} the dataset has no dates. \textbf{Alternative:} paper identifiers follow the order in which papers were \emph{added} to CiteULike. We checked this on 100 random papers, of which 73
+were found in Crossref: the rank correlation with the publication year is 0.61, and the order is reliable only for recent papers. A trend here means growing \emph{interest on CiteULike},
+not growing publication.
+
+\textbf{Method:} papers are cut into 40 equal slices. The share of each topic in the last 4 slices is compared with the 8 slices before, using a two-proportion test corrected for multiple
+comparisons~\cite{bh1995}. Seven topics rise and 16 fall. The fastest are Genome Sequencing \& Assembly (3.69\% to 8.73\%), Human Genetics \& GWAS (2.83\% to 7.02\%) and
+RNA Sequencing \& Splicing (1.98\% to 5.84\%).
+
+\textbf{Forecasting:} we predicted each of the last 8 slices from the earlier ones. Simple exponential smoothing has the lowest error (0.732 percentage points), ahead of the last value
+(0.804) and a damped trend model (0.855). It gives the forecasts of Figure~\ref{fig:trends}.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{step7_trends.png}
+\caption{Three rising topics and one falling topic, with the forecast for the next slice.}\label{fig:trends}
+\end{figure}
+
+\textbf{In the application:} all seven rising topics are in biology. One mixed list would show only biology to a computer scientist. The page therefore has two parts: recent papers that readers save most in the person's own subjects,
+and then growing topics elsewhere.
+
+\subsection{Discovery-based}
+
+Each unread topic gets a score from two signals: do people who read your topics also read it, and are the texts close? To test this, we hid all papers of one secondary topic from a researcher
+and checked whether the system finds it (1,251 cases). It is in the first three suggestions in 63\% of cases, against 12\% for the most read topics and 6\% at random. Text alone
+gives 60\% and co-reading alone 62\%, so combining them helps only slightly.
+
+\subsection{Cold start}
+
+A new user chooses at least one subject in a short sign-up window and can sort a few papers. The first list contains popular papers from the chosen subjects; as soon as one paper is saved, the
+hybrid takes over without new training. To measure this, 500 researchers were removed completely from training and then introduced as new users (Figure~\ref{fig:cold}). Choosing three
+topics triples the NDCG@10 of popularity (0.013 to 0.039), one saved paper doubles it again (0.078) and five reach 0.140. The topic choice was simulated by
+the person's three main topics, which is slightly optimistic.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.68\linewidth]{step7_coldstart.png}
+\caption{Quality for new users, by what they tell the system.}\label{fig:cold}
+\end{figure}
+
+We also measured the effect of stated preferences once papers are saved. Chosen topics do not improve accuracy (0.115 to 0.116 with three saved papers). Keeping two of the ten places for a newly followed
+topic even costs a little (0.1085 to 0.1047). We accept this cost so that readers see an effect when they follow a subject.
+
+\subsection{Diversity}
+
+Maximal Marginal Relevance~\cite{mmr1998} builds the list one paper at a time and lowers the score of papers too similar to those already chosen. The strength was
+chosen on validation, keeping at least 95\% of the NDCG. On 2,000 test researchers, the list covers 3.98 topics instead of 3.23, while NDCG@10 only goes from 0.286 to 0.284 (Figure~\ref{fig:div}). Readers
+activate it with the ``More variety'' button.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.58\linewidth]{step7_diversity.png}
+\caption{Trade-off between accuracy and diversity.}\label{fig:div}
+\end{figure}
+
+%======================================================================
+\section{System architecture and application}
+
+\subsection{Components}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\footnotesize,node distance=5mm and 6mm,
+  box/.style={draw=accent,rounded corners=2pt,align=center,minimum height=10mm,text width=30mm,fill=white},
+  store/.style={draw=accent,cylinder,shape border rotate=90,aspect=0.18,align=center,text width=27mm,minimum height=12mm,fill=white},
+  layer/.style={draw=gray!60,dashed,rounded corners=4pt,inner sep=3mm},
+  flow/.style={-{Latex[length=2mm]},thick,draw=gray!80!black}]
+  \node[box,text width=62mm] (ui) {\textbf{React website}\\reader pages, administrator pages};
+  \node[box,text width=62mm,below=12mm of ui] (api) {\textbf{API (FastAPI)}\\input checks, login, access rights};
+  \node[box,below=7mm of api] (rec) {\textbf{Recommendations}\\five strategies};
+  \node[box,left=of rec] (acc) {\textbf{Accounts}\\library, interests};
+  \node[box,right=of rec] (sea) {\textbf{Search}\\text and filters};
+  \node[box,below=7mm of rec] (eng) {\textbf{Hybrid engine}\\five models};
+  \node[box,right=of eng] (exp) {\textbf{Explanations}\\rules, order};
+  \node[store,below=13mm of eng] (art) {\textbf{Model files}\\factors, topics};
+  \node[store,left=9mm of art] (app) {\textbf{app.db}\\accounts};
+  \node[store,right=9mm of art] (cat) {\textbf{catalog.db}\\papers, tags};
+  \node[box,text width=62mm,below=9mm of art] (pipe) {\textbf{Offline pipeline}\\cleaning, training, tuning, evaluation};
+  \draw[flow] (ui) -- node[right]{JSON over HTTP} (api);
+  \draw[flow] (api) -- (acc.north);
+  \draw[flow] (api) -- (rec);
+  \draw[flow] (api) -- (sea.north);
+  \draw[flow] (rec) -- (eng);
+  \draw[flow] (rec) -- (exp.north west);
+  \draw[flow] (exp) -- (eng);
+  \draw[flow] (eng) -- (art);
+  \draw[flow] (acc) -- (app);
+  \draw[flow] (sea.east) -- ++(4mm,0) |- (cat.east);
+  \draw[flow] (pipe) -- (art);
+  \draw[flow] (pipe.east) -| (cat.south);
+\end{tikzpicture}
+\caption{Component diagram: interface, backend, data layer and offline pipeline.}\label{fig:arch}
+\end{figure}
+
+The backend is one Python program with separate modules (Figure~\ref{fig:arch}), which is simple to run and test on one machine. SQLite needs no server and includes full-text search. Accounts and the paper catalogue
+are in two files, so the catalogue can be rebuilt without touching accounts. Models stay in memory and nothing is computed in advance, so a newly saved paper counts immediately. Hybrid recommendations with
+explanations take about 48\,ms through the API, and the server delivers about 26 such pages per second with 8 simultaneous clients.
+
+\textbf{Security.} Passwords are stored as salted scrypt hashes. Login tokens are random and expire after 7 days, and only their hash is stored. Each request reads only the data of the
+connected person, and administrator addresses are refused to readers by the server, not only hidden. A public launch would also need HTTPS, limits on login attempts and password reset.
+
+\subsection{Application}
+
+\textbf{Readers} have a simple site without scores: sign-up window (occupation, fields, subjects, first papers), \emph{For you} (top ten with reasons), \emph{Discover}, \emph{Trending},
+\emph{Explore} (search, filter by field, topic and tag, sort by readers or citation links), \emph{Library} (saved, liked, watchlist) and \emph{Profile}, where detected interests can be inspected and changed.
+Papers can be refused with ``Not for me'', which also lowers similar papers.
+
+\textbf{The administrator} sees how the system works: results of all experiments, dataset statistics, model weights and scores, the three approaches side by side for five anonymous researchers of the dataset, and trends.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.6\linewidth]{app_for_you.png}
+\caption{Recommendations as seen by a reader: one main reason, short labels, and details on request.}\label{fig:reader}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.72\linewidth]{app_admin.png}
+\caption{Administrator view for one dataset researcher: detected interests, weights, scores and reasons.}\label{fig:admin}
+\end{figure}
+
+\subsection{Tests and reproducibility}
+
+The repository contains the scripts of every step, fixed library versions, fixed random seeds and installation instructions in \texttt{README.md}. The 65 automated tests cover data leakage, metrics, models, strategies,
+accounts and access rights. The complete site was also checked in Microsoft Edge, on desktop and at phone width, but not in Firefox or Safari.
+
+%======================================================================
+\section{Limitations and future improvements}
+
+\subsection{Limitations}
+
+\begin{itemize}
+  \item \textbf{Offline evaluation only.} We measure whether hidden bookmarks are found again, not whether researchers are satisfied. No user study was done.
+  \item \textbf{Random split.} Without timestamps, the model may learn from bookmarks made after those it must predict. Results in real use could be lower.
+  \item \textbf{Missing metadata.} No authors, dates or venues: no author-based explanation, and trends measure interest only.
+  \item \textbf{Features not evaluated.} The dataset has no occupation, keywords, likes or watchlist, so their effect on quality is unknown. Saved, liked and watchlist papers have the same weight for this reason.
+  Refusals (``Not for me'') were only simulated, with no significant change in accuracy.
+  \item \textbf{Age and field of the data.} The collection is old and dominated by biology and computer science.
+  \item \textbf{Hardware.} Without a GPU, language models were not trained further on our data, and texts were cut at 256 tokens. Times were measured on battery and vary between runs.
+\end{itemize}
+
+\subsection{Future improvements (not implemented)}
+
+\begin{itemize}
+  \item A question-and-answer assistant that searches the collection before answering (retrieval-augmented generation) and chooses between the existing services (agent).
+  \item Authors, dates and venues from an open source such as OpenAlex, which would allow a temporal split, author-based reasons and classification of conferences.
+  \item Learning from paper views, and lowering papers shown several times without being opened.
+  \item A study with real researchers to measure satisfaction and the usefulness of explanations.
+\end{itemize}
+
+%======================================================================
+\section{Conclusion}
+
+ResearchHub shows that reading behaviour and paper text complete each other. Matrix factorization is the best single model, and adding text gives the best results on all five quality metrics, especially for people with little history. More
+complex is not always better: a graph neural network and a language model specialised in science did not beat simpler methods. The hybrid costs more time and memory, but remains fast enough for a web
+application. Because its score is a sum, each recommendation and even the order of the list can be explained from the model's real evidence. The main next step is to test the system with real researchers.
+
+\section*{Use of AI tools}
+\addcontentsline{toc}{section}{Use of AI tools}
+An AI coding assistant (Claude Code, Anthropic) was used to help write the code, the tests and this report. All reported values come from experiments run on the author's computer with the scripts provided.
+
+%======================================================================
+\begin{thebibliography}{99}\small
+\bibitem{wang2013} H. Wang, B. Chen, W.-J. Li. Collaborative Topic Regression with Social Regularization for Tag Recommendation. \emph{IJCAI}, 2013. Dataset: \url{https://github.com/js05212/citeulike-a}
+\bibitem{wangblei2011} C. Wang, D. M. Blei. Collaborative Topic Modeling for Recommending Scientific Articles. \emph{KDD}, pp. 448--456, 2011.
+\bibitem{wang2015} H. Wang, N. Wang, D.-Y. Yeung. Collaborative Deep Learning for Recommender Systems. \emph{KDD}, pp. 1235--1244, 2015.
+\bibitem{dacrema2019} M. Ferrari Dacrema, P. Cremonesi, D. Jannach. Are We Really Making Much Progress? A Worrying Analysis of Recent Neural Recommendation Approaches. \emph{RecSys}, pp. 101--109, 2019.
+\bibitem{salton1988} G. Salton, C. Buckley. Term-Weighting Approaches in Automatic Text Retrieval. \emph{Information Processing \& Management}, 24(5), pp. 513--523, 1988.
+\bibitem{sbert2019} N. Reimers, I. Gurevych. Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks. \emph{EMNLP-IJCNLP}, 2019.
+\bibitem{minilm2020} W. Wang et al. MiniLM: Deep Self-Attention Distillation for Task-Agnostic Compression of Pre-Trained Transformers. \emph{NeurIPS}, 2020.
+\bibitem{specter2020} A. Cohan, S. Feldman, I. Beltagy, D. Downey, D. Weld. SPECTER: Document-level Representation Learning using Citation-informed Transformers. \emph{ACL}, pp. 2270--2282, 2020.
+\bibitem{bertopic2022} M. Grootendorst. BERTopic: Neural Topic Modeling with a Class-based TF-IDF Procedure. arXiv:2203.05794, 2022.
+\bibitem{sarwar2001} B. Sarwar, G. Karypis, J. Konstan, J. Riedl. Item-Based Collaborative Filtering Recommendation Algorithms. \emph{WWW}, pp. 285--295, 2001.
+\bibitem{hu2008} Y. Hu, Y. Koren, C. Volinsky. Collaborative Filtering for Implicit Feedback Datasets. \emph{ICDM}, pp. 263--272, 2008.
+\bibitem{rendle2022} S. Rendle, W. Krichene, L. Zhang, Y. Koren. Revisiting the Performance of iALS on Item Recommendation Benchmarks. \emph{RecSys}, pp. 427--435, 2022.
+\bibitem{lightgcn2020} X. He, K. Deng, X. Wang, Y. Li, Y. Zhang, M. Wang. LightGCN: Simplifying and Powering Graph Convolution Network for Recommendation. \emph{SIGIR}, pp. 639--648, 2020.
+\bibitem{wu2024} J. Wu et al. On the Effectiveness of Sampled Softmax Loss for Item Recommendation. \emph{ACM Transactions on Information Systems}, 42(4), 2024.
+\bibitem{rrf2009} G. V. Cormack, C. L. A. Clarke, S. Buettcher. Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods. \emph{SIGIR}, pp. 758--759, 2009.
+\bibitem{jarvelin2002} K. J\"arvelin, J. Kek\"al\"ainen. Cumulated Gain-Based Evaluation of IR Techniques. \emph{ACM Transactions on Information Systems}, 20(4), pp. 422--446, 2002.
+\bibitem{ranx2022} E. Bassani. ranx: A Blazing-Fast Python Library for Ranking Evaluation and Comparison. \emph{ECIR}, pp. 259--264, 2022.
+\bibitem{mmr1998} J. Carbonell, J. Goldstein. The Use of MMR, Diversity-Based Reranking for Reordering Documents and Producing Summaries. \emph{SIGIR}, 1998.
+\bibitem{bh1995} Y. Benjamini, Y. Hochberg. Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing. \emph{Journal of the Royal Statistical Society, Series B}, 57(1), pp. 289--300, 1995.
+\bibitem{software} Main software: Python, NumPy, SciPy, pandas, scikit-learn, PyTorch, sentence-transformers, BERTopic, statsmodels, matplotlib, FastAPI, SQLite, React, Vite. Versions are listed in \texttt{requirements.txt} and \texttt{frontend/package.json}.
+\end{thebibliography}
+
+\end{document}

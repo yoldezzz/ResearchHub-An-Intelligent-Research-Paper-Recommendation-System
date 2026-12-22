@@ -9,3 +9,4 @@ models/
 logs/
 data/app/
 frontend/dist/
+report/*.zip

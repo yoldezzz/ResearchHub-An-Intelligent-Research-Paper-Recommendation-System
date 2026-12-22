@@ -15,7 +15,7 @@ our contribution is the integration, the hybrid, the explanations and an honest 
 | 8 | Backend and database | FastAPI, SQLite | API design | 25 Dec | Done |
 | 9 | Interface and dashboard | React, React Router, Lucide icons | Screens, user flows, charts | 26 Dec | Done |
 | 10 | Q/A assistant (RAG, agent) | An existing LLM with a free API or run locally, our embeddings for retrieval | Tools and grounding in our data | 27 Dec | Next |
-| 11 | Report (LaTeX, English, 15-20 pages), component diagram, slides, demo, website, GitHub | - | All | 27-28 Dec, report notes written daily | Planned |
+| 11 | Report (LaTeX, English, 15-20 pages), component diagram, slides, demo, website, GitHub | - | All | 27-28 Dec | Report: first draft in `report/`; the rest planned |
 | Later | Authors, venues, conference classification | OpenAlex API (free key required) | Matching by title | If time remains | Optional |
 
 If time runs short, reduce step 10 and the optional row first. The assignment does not require them.
