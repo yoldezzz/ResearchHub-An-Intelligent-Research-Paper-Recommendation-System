@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field, StringConstraints
 from scipy import sparse
 
 from .. import config
-from ..assistant import Assistant, settings
+from ..assistant import FALLING, Assistant, settings
 from ..engine import COMPONENTS
 from . import security
 from .database import Database
@@ -71,6 +71,7 @@ class Interests(BaseModel):
 
 class Question(BaseModel):
     question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=300)]
+    papers_only: bool = False       # do not answer from the measured trends
 
 
 def build_service():
@@ -384,15 +385,17 @@ def create_app(db: Database | None = None, service=None, site=None) -> FastAPI:
 
     @app.post("/api/ask", tags=["assistant"])
     def ask(body: Question, user: User, request: Request, service: Service):
-        """Answer from five papers of the collection, with their numbers. Questions are not stored."""
+        """Answer from five papers with their numbers, or from the measured trends. Questions are not stored."""
         recent, now = request.app.state.asked[user["id"]], time.monotonic()
         while recent and recent[0] < now - 60:
             recent.popleft()
         if len(recent) >= QUESTIONS:
             raise HTTPException(429, "That's a lot of questions at once. Please wait a minute, then ask again.")
         recent.append(now)
-        a = request.app.state.assistant.ask(body.question)
-        return {"mode": a.mode, "text": a.text, "passages": a.passages, "papers": [service.paper(p) for p in a.papers]}
+        a = request.app.state.assistant.ask(body.question, trends=not body.papers_only)
+        if a.mode == "trends":
+            return {"mode": a.mode, "closest": a.closest, "general": not a.topics, **service.trend_facts(a.topics, bool(FALLING.search(body.question)))}
+        return {"mode": a.mode, "lead": a.lead, "points": a.points, "passages": a.passages, "papers": [service.paper(p) for p in a.papers]}
 
     # ------------------------------------------------------------ administrator
     admin = APIRouter(prefix="/api/admin", tags=["administrator"], dependencies=[Depends(admin_only)])

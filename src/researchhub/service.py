@@ -159,6 +159,20 @@ class Recommender:
             row["reasons"] = [*grows, new, *row["reasons"]]
         return {"topics": [rising[t] for t in elsewhere], "papers": rows}
 
+    def trend_facts(self, topics=(), falling=False, n=5) -> dict:
+        """Measured trends for the assistant: the given subjects, or the ones that changed most. Papers: the most saved among the newest."""
+        known = {t["topic"]: {**t, "change": c} for c in ("rising", "falling") for t in self.trends[c]}
+        if topics:
+            chosen = sorted((known.get(t, {"topic": t, "name": self.e.topics[t]["name"], "change": "steady"}) for t in topics),
+                            key=lambda t: (("falling", "rising", "steady") if falling else ("rising", "falling", "steady")).index(t["change"]))[:n + 1]
+        else:
+            chosen = sorted(self.trends["falling" if falling else "rising"], key=lambda t: t["growth"] if falling else -t["growth"])[:n]
+            chosen = [known[t["topic"]] for t in chosen]
+        pool = np.flatnonzero(self.recent & np.isin(self.e.topic, [t["topic"] for t in chosen]))
+        papers = pool[np.argsort(-self.e.popularity[pool], kind="stable")][:n]
+        return {"trends": [{"topic": t["topic"], "name": t["name"], "change": t["change"], "before": t.get("before_%"), "recent": t.get("recent_%"),
+                            "forecast": t.get("forecast_%")} for t in chosen], "papers": [self.paper(p) for p in papers]}
+
     def discover(self, history, n_topics=3, per_topic=3, exclude_user=None, dismissed=(), hide_topics=()):
         """4.3: topics the researcher does not read yet, and the best entry papers."""
         s = self.e.prepare(history, exclude_user, dismissed)

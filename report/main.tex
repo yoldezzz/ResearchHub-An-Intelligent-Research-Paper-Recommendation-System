@@ -583,7 +583,8 @@ connected person, and administrator addresses are refused to readers by the serv
 \emph{Explore} (search, filter by field, topic and tag, sort by readers or citation links), \emph{Library} (saved, liked, watchlist) and \emph{Profile}, where detected interests can be inspected and changed.
 Papers can be refused with ``Not for me'', which also lowers similar papers.
 
-\emph{Ask} answers questions in plain language with retrieval-augmented generation (RAG). MiniLM and TF-IDF find five papers, and an existing language model writes a short answer from their abstracts only.
+\emph{Ask} answers questions in plain language with retrieval-augmented generation (RAG). MiniLM and TF-IDF find five papers, and an existing language model writes a short answer in points from their abstracts only.
+Questions about trends are answered from the measured trends of Section~\ref{sec:trends}, without a language model.
 Sentences that cite none of these papers are removed. Without access to the language model, the page quotes the abstracts instead. With 500 multi-word tags as queries, joining both searches gives a precision@5 of 0.282,
 against 0.239 for MiniLM and 0.275 for TF-IDF; the gain over TF-IDF is not significant. The quality of the written answers was not evaluated.
 
@@ -601,7 +602,7 @@ against 0.239 for MiniLM and 0.275 for TF-IDF; the gain over TF-IDF is not signi
 
 \subsection{Tests and reproducibility}
 
-The repository contains the scripts of every step, fixed library versions, fixed random seeds and installation instructions in \texttt{README.md}. The 76 automated tests cover data leakage, metrics, models, strategies,
+The repository contains the scripts of every step, fixed library versions, fixed random seeds and installation instructions in \texttt{README.md}. The 79 automated tests cover data leakage, metrics, models, strategies,
 accounts and access rights. The complete site was also checked in Microsoft Edge, on desktop and at phone width, but not in Firefox or Safari.
 
 %======================================================================

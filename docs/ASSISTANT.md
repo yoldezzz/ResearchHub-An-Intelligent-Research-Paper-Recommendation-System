@@ -7,8 +7,12 @@ Code: `src/researchhub/assistant.py`. Page: *Ask*. Measures: `scripts/evaluate_a
 1. **Search, on this computer.** The question is compared with the 16,980 papers by meaning (MiniLM) and by words (TF-IDF on title and abstract).
    The two rankings are joined by reciprocal rank fusion, and the best five papers are kept.
 2. **Subject absent?** If the closest paper has a cosine below 0.5, the page says so and the language model is not called.
-3. **Answer.** An existing language model reads the five abstracts and writes 2 to 5 sentences with the numbers of the papers.
+3. **Answer.** An existing language model reads the five abstracts and writes one short answer sentence, then two to four labelled points, with the numbers of the papers.
 4. **Check.** Numbers that match no given paper are removed, then every sentence without a number is removed.
+
+**Questions about trends** ("Which topics are trending?", "Is computer vision growing?") are recognised by their wording and answered from the measured
+trends (STRATEGIES.md, 4.2), without a language model. A subject that is not named exactly is replaced by the closest one, and the page says so. "Search the papers"
+answers from the abstracts instead. Recognition uses fixed patterns, so unusual wording can be missed.
 
 **Without an API key**, or if the service fails, is over its limit or cites nothing, the page shows up to three sentences copied from the
 abstracts instead. The recommendation model is unchanged.
