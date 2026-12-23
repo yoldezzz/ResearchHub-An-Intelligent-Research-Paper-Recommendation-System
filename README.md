@@ -22,6 +22,7 @@ python scripts/build_topics.py && python scripts/classify_tags.py && python scri
 python scripts/evaluate_explanations.py
 python scripts/evaluate_strategies.py trends   # also: diversity, coldstart, preferences, places, dislikes, discovery
 python scripts/report_step7.py
+python scripts/evaluate_assistant.py
 python -m pytest -q
 ```
 
@@ -35,6 +36,8 @@ npm --prefix frontend ci && npm --prefix frontend run build
 python scripts/create_admin.py    # once: account that sees the scores and dashboards
 python scripts/serve.py           # website: http://127.0.0.1:8000, API: /docs
 ```
+
+The *Ask* page works without a key by quoting abstracts. To get written answers, see [docs/ASSISTANT.md](docs/ASSISTANT.md).
 
 ## Structure
 
@@ -59,7 +62,8 @@ Details: [core models](docs/MODELS.md), [embeddings and deep learning](docs/DEEP
 [explanations](docs/EXPLAINABILITY.md),
 [advanced strategies](docs/STRATEGIES.md),
 [architecture and API](docs/ARCHITECTURE.md),
-[website](docs/FRONTEND.md).
+[website](docs/FRONTEND.md),
+[question answering](docs/ASSISTANT.md).
 
 ## Dataset citation
 

@@ -176,3 +176,7 @@ select { max-width: 15rem; } input[type="checkbox"] { accent-color: var(--accent
 .why-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem; } .why-tags li { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.15rem 0.6rem; border-radius: 1rem; font-size: 0.8125rem; background: oklch(var(--tile-bg) var(--h) / 0.65); color: oklch(var(--tile-ink) var(--h)); }
 .why-more { list-style: none; display: grid; gap: 0.5rem; width: 100%; padding: 0.8rem 0.9rem; border-radius: 0.7rem; background: oklch(var(--wash) var(--h)); font-size: 0.9375rem; animation: rise 0.2s ease-out; } .hero-head ~ div .cards .paper:first-child .why-more { background: var(--surface); } .why-more li { display: flex; gap: 0.55rem; }
 .why-button { display: inline-flex; align-items: center; gap: 0.25rem; } .why-button svg { transition: transform 0.2s; } .why-button[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+.answer { display: grid; gap: 0.9rem; padding: 1.5rem; border-radius: 0.9rem; background: var(--tint); max-width: 48rem; } .answer > p, .answer blockquote { font: 400 1.125rem/1.65 var(--serif); overflow-wrap: anywhere; } .answer blockquote { margin: 0; }
+.cite { display: inline-block; min-width: 1.35rem; margin-inline: 0.1rem; padding: 0 0.3rem; border-radius: 0.35rem; background: var(--accent); color: var(--on-accent); font: 600 0.8125rem/1.35rem var(--sans); text-align: center; text-decoration: none; }
+.sources { margin: 2rem 0 0.75rem; }

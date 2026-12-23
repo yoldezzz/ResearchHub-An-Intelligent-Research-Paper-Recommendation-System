@@ -12,6 +12,7 @@ flowchart TB
     ACC["Accounts service<br/>users, library, interests"]
     SEARCH["Search service<br/>full text and filters"]
     REC["Recommendation service<br/>5 strategies, comparison"]
+    ASK["Assistant<br/>search, cited answer"]
     EXP["Explanation service<br/>rules, order of the top 5"]
     ENG["Hybrid engine<br/>MF, KNN, TF-IDF, MiniLM"]
   end
@@ -24,7 +25,9 @@ flowchart TB
     PIPE["Cleaning, training,<br/>tuning, evaluation"]
   end
   UI -- "JSON over HTTP" --> API
-  API --> ACC & SEARCH & REC
+  API --> ACC & SEARCH & REC & ASK
+  ASK --> ENG
+  ASK -. "question and 5 abstracts (optional)" .-> LLM["Language model service"]
   REC --> EXP --> ENG
   REC --> ENG
   ACC --> APP
@@ -59,6 +62,7 @@ run and to test, and the boundaries allow them to be separated later.
 | `GET /api/papers`, `GET /api/papers/{id}` | Search with filters (title, topic, field, tag, readers' picks) and paper page |
 | `GET /api/recommendations/for-you` | Hybrid list with reasons; options for diversity and topics; cold start if nothing is saved |
 | `.../interests`, `/trending`, `/discover` | Other strategies |
+| `GET/POST /api/ask` | Is an outside model used; answer to a question from five papers |
 | `GET /api/admin/dashboard` | Administrator: measured results from `reports/`, totals of use |
 | `GET /api/admin/inspect/{key}` | Administrator: scores, weights, order and the three approaches, for a dataset researcher |
 

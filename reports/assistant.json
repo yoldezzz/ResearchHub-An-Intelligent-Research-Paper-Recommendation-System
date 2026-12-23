@@ -1,0 +1,87 @@
+{
+ "queries": 500,
+ "examples": [
+  "information behavior",
+  "type theory",
+  "formal methods",
+  "ref transloc",
+  "category theory",
+  "expression level",
+  "genetic diversity",
+  "next generation sequencing"
+ ],
+ "search": {
+  "meaning": {
+   "precision@5": 0.2392,
+   "found_one@5": 0.582,
+   "mrr@5": 0.4027
+  },
+  "words": {
+   "precision@5": 0.2748,
+   "found_one@5": 0.618,
+   "mrr@5": 0.4409
+  },
+  "both": {
+   "precision@5": 0.2816,
+   "found_one@5": 0.638,
+   "mrr@5": 0.4587,
+   "gain_over_meaning": [
+    0.0424,
+    0.026,
+    0.0588
+   ],
+   "gain_over_words": [
+    0.0068,
+    -0.0076,
+    0.0216
+   ]
+  }
+ },
+ "limit": {
+  "value": 0.5,
+  "choose": {
+   "absent": [
+    0.423,
+    0.209,
+    0.324,
+    0.24,
+    0.396,
+    0.19,
+    0.247,
+    0.277
+   ],
+   "present": [
+    0.742,
+    0.636,
+    0.668,
+    0.709,
+    0.74,
+    0.69,
+    0.721,
+    0.743
+   ]
+  },
+  "check": {
+   "absent": [
+    0.366,
+    0.211,
+    0.359,
+    0.299,
+    0.31,
+    0.374,
+    0.256,
+    0.31
+   ],
+   "present": [
+    0.647,
+    0.848,
+    0.744,
+    0.709,
+    0.711,
+    0.609,
+    0.589,
+    0.673
+   ]
+  }
+ }
+}

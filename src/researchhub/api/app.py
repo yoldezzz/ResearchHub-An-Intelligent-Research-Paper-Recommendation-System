@@ -3,8 +3,10 @@ import json
 import re
 import sqlite3
 import time
+from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from typing import Annotated, Literal
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import PlainTextResponse
@@ -13,6 +15,7 @@ from pydantic import BaseModel, Field, StringConstraints
 from scipy import sparse
 
 from .. import config
+from ..assistant import Assistant, settings
 from ..engine import COMPONENTS
 from . import security
 from .database import Database
@@ -32,6 +35,7 @@ DEMOS = {"recsys": (16, "Recommender systems researcher"), "neuro": (62, "Neuros
          "social": (268, "Online communities researcher")}
 N_PAPERS, N_TOPICS = 16980, 60
 PICK_READERS = 3        # different people who must like a paper, or put it on their watchlist, to make it a readers' pick
+QUESTIONS = 6           # per person and minute: the free language model is shared by everybody
 Username = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=30, pattern=r"^[A-Za-z0-9_.-]+$")]
 Keyword = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=60)]
 Role = Literal["", "student", "phd", "researcher", "professor", "doctor", "engineer", "curious"]
@@ -65,6 +69,10 @@ class Interests(BaseModel):
     role: Role = ""
 
 
+class Question(BaseModel):
+    question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=300)]
+
+
 def build_service():
     from ..engine import Engine
     from ..service import Recommender
@@ -87,6 +95,9 @@ def create_app(db: Database | None = None, service=None, site=None) -> FastAPI:
             raise RuntimeError("catalog.db is missing: run python scripts/build_database.py")
         app.state.service = service or build_service()
         count_picks(app.state.db, app.state.service)
+        with app.state.db.catalog() as c:
+            abstracts = [r[0] for r in c.execute("SELECT abstract FROM papers ORDER BY id")]
+        app.state.assistant, app.state.asked = Assistant(app.state.service.e, abstracts), defaultdict(deque)
         yield
 
     app = FastAPI(title="ResearchHub API", version="1.0", lifespan=lifespan,
@@ -363,6 +374,25 @@ def create_app(db: Database | None = None, service=None, site=None) -> FastAPI:
             raise HTTPException(409, "Save at least one paper to discover topics near your interests.")
         found = service.discover(ctx["history"], 3, 3, user["dataset_row"], ctx["dismissed"], ctx["hidden"])
         return {"topics": [{**t, "papers": simple(t["papers"])} for t in found["topics"]]}
+
+    # ------------------------------------------------------------ assistant
+    @app.get("/api/ask", tags=["assistant"])
+    def assistant_status(user: User):
+        """Which outside service receives the questions, if any."""
+        s = settings()
+        return {"external": urlsplit(s["url"]).hostname if s["key"] else None}
+
+    @app.post("/api/ask", tags=["assistant"])
+    def ask(body: Question, user: User, request: Request, service: Service):
+        """Answer from five papers of the collection, with their numbers. Questions are not stored."""
+        recent, now = request.app.state.asked[user["id"]], time.monotonic()
+        while recent and recent[0] < now - 60:
+            recent.popleft()
+        if len(recent) >= QUESTIONS:
+            raise HTTPException(429, "That's a lot of questions at once. Please wait a minute, then ask again.")
+        recent.append(now)
+        a = request.app.state.assistant.ask(body.question)
+        return {"mode": a.mode, "text": a.text, "passages": a.passages, "papers": [service.paper(p) for p in a.papers]}
 
     # ------------------------------------------------------------ administrator
     admin = APIRouter(prefix="/api/admin", tags=["administrator"], dependencies=[Depends(admin_only)])

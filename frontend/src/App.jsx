@@ -1,7 +1,8 @@
-import { BarChart3, Bookmark, Compass, LineChart, ListOrdered, LogOut, Moon, Search, Sparkles, Sun, Table2, TrendingUp, UserRound, WandSparkles } from "lucide-react";
+import { BarChart3, Bookmark, Compass, LineChart, ListOrdered, LogOut, MessageCircleQuestion, Moon, Search, Sparkles, Sun, Table2, TrendingUp, UserRound, WandSparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { HashRouter, Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { AppProvider, useApp } from "./state";
+import Ask from "./pages/Ask";
 import Dataset from "./pages/Dataset";
 import Discover from "./pages/Discover";
 import Explore from "./pages/Explore";
@@ -17,7 +18,7 @@ import Trending from "./pages/Trending";
 import Trends from "./pages/Trends";
 import Welcome from "./pages/Welcome";
 
-const NAV = [["/", "For you", Sparkles], ["/discover", "Discover", Compass], ["/trending", "Trending", TrendingUp], ["/explore", "Explore", Search],
+const NAV = [["/", "For you", Sparkles], ["/discover", "Discover", Compass], ["/trending", "Trending", TrendingUp], ["/explore", "Explore", Search], ["/ask", "Ask", MessageCircleQuestion],
   ["/library", "Library", Bookmark], ["/interests", "Profile", UserRound]];
 const ADMIN_NAV = [["/", "Results", BarChart3], ["/dataset", "Dataset", Table2], ["/inspect", "How it decides", ListOrdered], ["/strategies", "Strategies", WandSparkles], ["/trends", "Trends", LineChart], ["/explore", "Explore", Search]];
 
@@ -63,7 +64,7 @@ function Shell() {
           <Route path="/dataset" element={<Dataset />} /><Route path="/strategies" element={<Strategies />} />
         </> : <>
           <Route path="/" element={<ForYou />} /><Route path="/discover" element={<Discover />} /><Route path="/trending" element={<Trending />} />
-          <Route path="/library" element={<Library />} /><Route path="/interests" element={<Interests />} />
+          <Route path="/ask" element={<Ask />} /><Route path="/library" element={<Library />} /><Route path="/interests" element={<Interests />} />
         </>}
         <Route path="/explore" element={<Explore />} /><Route path="/paper/:id" element={<Paper />} />
         <Route path="*" element={<Navigate to="/" replace />} />

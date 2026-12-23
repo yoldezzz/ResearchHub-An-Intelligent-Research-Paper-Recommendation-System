@@ -33,6 +33,7 @@ python scripts/create_admin.py
 | Trending | Recent papers readers save most in the person's subjects, then growing topics elsewhere | Trends |
 | Explore | Search by words or tag; filter by field and topic; sort by match, saves, citation links or newest; show only the readers' picks | Search, browse, filter, most cited |
 | Paper | Abstract, tags, papers close in meaning, citation links | Browse |
+| Ask | Question in plain language, answer with numbered papers (see ASSISTANT.md) | Optional assistant |
 | Library | Saved, liked and watchlist papers | Library |
 | Profile | Interests learned from the lists; occupation, keywords, topics to follow or hide; matching papers (4.1) | Researcher profile, inspect and update interests |
 
@@ -63,8 +64,8 @@ The administrator cannot open the lists of real accounts, only totals and anonym
 
 ## Built on
 
-React, React Router, Vite, Lucide icons, and the Newsreader and Instrument Sans fonts (all open source, bundled locally: no outside request
-when the site runs). The charts are our own SVG and CSS.
+React, React Router, Vite, Lucide icons, and the Newsreader and Instrument Sans fonts (all open source, bundled locally: the browser makes no outside request;
+the server makes one for each Ask question if a language model key is set). The charts are our own SVG and CSS.
 
 ## Checks
 
